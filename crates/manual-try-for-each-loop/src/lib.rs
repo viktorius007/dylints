@@ -14,6 +14,7 @@
 //! the loop. Constructors, residual types, and the loop desugaring are matched
 //! through lang items and diagnostic items rather than source text.
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
@@ -22,9 +23,10 @@ extern crate rustc_span;
 #[path = "../../chaining_lint_support.rs"]
 mod support;
 
+use rustc_attr_ir::LangItem;
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Block, Body, Expr, ExprKind, LangItem, MatchSource, Stmt, StmtKind,
+    Block, Body, Expr, ExprKind, MatchSource, Stmt, StmtKind,
     def::{DefKind, Res},
     intravisit::{Visitor, walk_expr},
 };

@@ -12,13 +12,15 @@
 //! generated code and unsupported syntax conservative, then reports a focused
 //! diagnostic so callers can choose the documented replacement with confidence.
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
 extern crate rustc_span;
 
+use rustc_attr_ir::LangItem;
 use rustc_errors::DiagDecorator;
-use rustc_hir::{FieldDef, Item, ItemKind, LangItem, Variant, VariantData};
+use rustc_hir::{FieldDef, Item, ItemKind, Variant, VariantData};
 use rustc_lint::{LateContext, LateLintPass, Lint, LintContext};
 use rustc_middle::ty;
 use rustc_span::Span;

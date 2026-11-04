@@ -156,7 +156,7 @@ pub fn direct_bevy_facades(cx: &LateContext<'_>) -> usize {
                 && cx
                     .tcx
                     .extern_crate(crate_num)
-                    .is_some_and(rustc_session::cstore::ExternCrate::is_direct)
+                    .is_some_and(rustc_crate_store::ExternCrate::is_direct)
         })
         .count()
 }

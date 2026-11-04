@@ -13,6 +13,7 @@
 //! generated code and unsupported syntax conservative, then reports a focused
 //! diagnostic so callers can choose the documented replacement with confidence.
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_span;
@@ -20,10 +21,11 @@ extern crate rustc_span;
 #[cfg(test)]
 use ::test_case as _;
 
+use rustc_attr_ir::LangItem;
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Attribute, Body, Expr, ExprKind, HirId, ItemKind, LangItem, LetStmt, MatchSource, Pat, PatKind,
-    Stmt, StmtKind,
+    Attribute, Body, Expr, ExprKind, HirId, ItemKind, LetStmt, MatchSource, Pat, PatKind, Stmt,
+    StmtKind,
     attrs::AttributeKind,
     def::{DefKind, Res},
     intravisit::{self, FnKind, Visitor},

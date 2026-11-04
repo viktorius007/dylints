@@ -16,13 +16,15 @@
 #[cfg(test)]
 use chrono as _;
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
 extern crate rustc_span;
 
+use rustc_attr_ir::LangItem;
 use rustc_errors::DiagDecorator;
-use rustc_hir::{FieldDef, LangItem};
+use rustc_hir::FieldDef;
 use rustc_lint::{LateContext, LateLintPass, Lint, LintContext};
 use rustc_middle::ty;
 use rustc_span::Span;

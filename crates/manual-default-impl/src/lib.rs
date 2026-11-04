@@ -13,15 +13,17 @@
 //! implementation with `#[derive(Default)]`, which produces the same value.
 
 extern crate rustc_ast;
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
 extern crate rustc_span;
 
 use rustc_ast::LitKind;
+use rustc_attr_ir::LangItem;
 use rustc_errors::{Applicability, DiagDecorator};
 use rustc_hir::{
-    Expr, ExprKind, Impl, ImplItemKind, Item, ItemKind, LangItem, QPath, StructTailExpr,
+    Expr, ExprKind, Impl, ImplItemKind, Item, ItemKind, QPath, StructTailExpr,
     def::{CtorKind, DefKind, Res},
 };
 use rustc_lint::{LateContext, LateLintPass, LintContext};

@@ -4,6 +4,7 @@
 //! Shared semantic helpers for clap-specific lints.
 
 extern crate rustc_ast;
+extern crate rustc_attr_ir;
 extern crate rustc_driver as _;
 extern crate rustc_errors;
 extern crate rustc_hir;
@@ -17,9 +18,10 @@ use rustc_ast::{
     Attribute, Crate, FieldDef, GenericArg, Item, ItemKind, LitKind, Ty, TyKind, Variant,
     visit::{Visitor, walk_item},
 };
+use rustc_attr_ir::LangItem;
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Expr, ExprKind, LangItem, Node,
+    Expr, ExprKind, Node,
     def::{CtorOf, DefKind, Res},
 };
 use rustc_lint::{EarlyContext, LateContext, Lint, LintContext};

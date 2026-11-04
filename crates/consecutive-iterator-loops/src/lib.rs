@@ -12,6 +12,7 @@
 //! bodies structurally. Uses of the first loop's bindings must correspond to
 //! uses of the second loop's bindings at the same pattern position.
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;

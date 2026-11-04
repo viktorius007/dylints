@@ -11,13 +11,15 @@
 //! nested generic arguments to find a dynamic `Future`. The diagnostic focuses
 //! on explicit return syntax and suggests async APIs when the box is avoidable.
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
 extern crate rustc_span;
 
+use rustc_attr_ir::LangItem;
 use rustc_errors::DiagDecorator;
-use rustc_hir::{FnDecl, FnRetTy, LangItem, TraitFn, TraitItem, TraitItemKind, intravisit::FnKind};
+use rustc_hir::{FnDecl, FnRetTy, TraitFn, TraitItem, TraitItemKind, intravisit::FnKind};
 use rustc_lint::{LateContext, LateLintPass, Lint, LintContext};
 use rustc_middle::ty::{self, GenericArgKind, Ty};
 use rustc_span::{Span, def_id::LocalDefId};

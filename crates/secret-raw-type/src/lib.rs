@@ -16,15 +16,17 @@
 #[cfg(test)]
 use secrecy as _;
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
 extern crate rustc_span;
 
+use rustc_attr_ir::LangItem;
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Body, FieldDef, FnDecl, LangItem, LetStmt, LocalSource, Param, Pat, PatKind, TraitFn,
-    TraitItem, TraitItemKind, intravisit::FnKind,
+    Body, FieldDef, FnDecl, LetStmt, LocalSource, Param, Pat, PatKind, TraitFn, TraitItem,
+    TraitItemKind, intravisit::FnKind,
 };
 use rustc_lint::{LateContext, LateLintPass, Lint, LintContext};
 use rustc_middle::ty::{self, Ty};

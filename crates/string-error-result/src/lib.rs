@@ -11,15 +11,17 @@
 //! generated code and unsupported syntax conservative, then reports a focused
 //! diagnostic so callers can choose the documented replacement with confidence.
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
 extern crate rustc_span;
 
+use rustc_attr_ir::LangItem;
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Body, FnDecl, FnRetTy, GenericArg, GenericBound, LangItem, OpaqueTyOrigin, QPath, TraitFn,
-    TraitItem, TraitItemKind, Ty as HirTy, TyKind,
+    Body, FnDecl, FnRetTy, GenericArg, GenericBound, OpaqueTyOrigin, QPath, TraitFn, TraitItem,
+    TraitItemKind, Ty as HirTy, TyKind,
     def::{DefKind, Res},
     intravisit::FnKind,
 };

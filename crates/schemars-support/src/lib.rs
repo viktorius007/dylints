@@ -462,7 +462,7 @@ fn adjacent_comma_span(
     let AttrKind::Normal(normal) = &attr.kind else {
         return None;
     };
-    let Some(AttrArgs::Delimited(args)) = normal.item.args.unparsed_ref() else {
+    let AttrArgs::Delimited(args) = &normal.item.args else {
         return None;
     };
     let comma_spans: Vec<_> = args

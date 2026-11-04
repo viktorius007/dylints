@@ -14,16 +14,18 @@
 //! callers to retain a validated type for internal operations and invariants.
 
 extern crate rustc_ast;
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
 extern crate rustc_span;
 
 use rustc_ast::LitKind;
+use rustc_attr_ir::LangItem;
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Arm, Body, Expr, ExprKind, FieldDef, FnDecl, FnRetTy, LangItem, Param, Pat, PatExprKind,
-    PatKind, TraitFn, TraitItem, TraitItemKind, intravisit::FnKind,
+    Arm, Body, Expr, ExprKind, FieldDef, FnDecl, FnRetTy, Param, Pat, PatExprKind, PatKind,
+    TraitFn, TraitItem, TraitItemKind, intravisit::FnKind,
 };
 use rustc_lint::{LateContext, LateLintPass, LintContext};
 use rustc_middle::ty::{self, Ty};

@@ -16,14 +16,16 @@
 #[cfg(test)]
 use http as _;
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
 extern crate rustc_span;
 
+use rustc_attr_ir::LangItem;
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Body, FieldDef, FnDecl, FnRetTy, LangItem, Pat, PatKind, TraitFn, TraitItem, TraitItemKind,
+    Body, FieldDef, FnDecl, FnRetTy, Pat, PatKind, TraitFn, TraitItem, TraitItemKind,
     intravisit::FnKind,
 };
 use rustc_lint::{LateContext, LateLintPass, LintContext};

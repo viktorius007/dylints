@@ -10,8 +10,9 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 
 use rustc_abi::{FieldIdx, VariantIdx};
+use rustc_attr_ir::LangItem;
 use rustc_errors::DiagDecorator;
-use rustc_hir::{LangItem, def_id::LocalDefId};
+use rustc_hir::def_id::LocalDefId;
 use rustc_lint::{LateContext, LintContext as _};
 use rustc_middle::{
     mir::{

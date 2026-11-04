@@ -9,6 +9,7 @@
 //! which collection element an opaque extraction method returned.
 
 extern crate rustc_abi;
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
@@ -19,9 +20,10 @@ use insta as _;
 
 use insta_support::{SettingsMethodCondition, settings_method_violation};
 use rustc_abi::{FieldIdx, VariantIdx};
+use rustc_attr_ir::LangItem;
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Closure, ClosureKind, CoroutineDesugaring, CoroutineKind, Expr, ExprKind, LangItem, Node,
+    Closure, ClosureKind, CoroutineDesugaring, CoroutineKind, Expr, ExprKind, Node,
     def_id::{DefId, LocalDefId},
 };
 use rustc_lint::{LateContext, LateLintPass, LintContext as _};

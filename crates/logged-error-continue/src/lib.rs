@@ -12,6 +12,7 @@
 //! branches that only log before continuing. `async fn` bodies are checked
 //! through their desugared coroutine, whose return type is the written `Result`.
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
@@ -21,9 +22,10 @@ extern crate rustc_span;
 #[cfg(test)]
 use tracing as _;
 
+use rustc_attr_ir::LangItem;
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Arm, Block, Body, Expr, ExprKind, FnDecl, LangItem, Pat, PatKind, Stmt, StmtKind,
+    Arm, Block, Body, Expr, ExprKind, FnDecl, Pat, PatKind, Stmt, StmtKind,
     def::{CtorOf, DefKind, Res},
     intravisit::{FnKind, Visitor, walk_expr},
 };

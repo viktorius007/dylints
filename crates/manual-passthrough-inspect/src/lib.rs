@@ -8,6 +8,7 @@
 //! The check requires resolved binding identity, a supported standard type, and
 //! a small observation body before it emits its structural recommendation.
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
@@ -16,9 +17,8 @@ extern crate rustc_span;
 #[path = "../../chaining_lint_support.rs"]
 mod support;
 
-use rustc_hir::{
-    Block, BorrowKind, Expr, ExprKind, HirId, LangItem, LetStmt, Mutability, Pat, StmtKind,
-};
+use rustc_attr_ir::LangItem;
+use rustc_hir::{Block, BorrowKind, Expr, ExprKind, HirId, LetStmt, Mutability, Pat, StmtKind};
 use rustc_lint::{LateContext, LateLintPass};
 
 dylint_support::documented_late_lint! {

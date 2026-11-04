@@ -13,6 +13,7 @@
 //! matched by resolved definition, so comments, strings, and cheap `Copy` or
 //! reference-counted clones never count.
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
@@ -20,9 +21,10 @@ extern crate rustc_span;
 
 use std::ops::ControlFlow;
 
+use rustc_attr_ir::LangItem;
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Body, Expr, ExprKind, FnDecl, LangItem, MatchSource,
+    Body, Expr, ExprKind, FnDecl, MatchSource,
     def::{DefKind, Res},
     intravisit::{FnKind, Visitor, walk_expr},
 };

@@ -14,6 +14,7 @@
 //! identity and ignores control flow or syntax it cannot translate safely.
 
 extern crate rustc_ast;
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;

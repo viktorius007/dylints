@@ -13,6 +13,7 @@
 //! binding identity, and HIR control-flow screening keep the recommendation
 //! limited to loops that have a direct `Extend::extend` equivalent.
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_lexer;

@@ -5,6 +5,7 @@
 //! Shared semantic helpers for Bevy-specific lints.
 
 extern crate rustc_abi;
+extern crate rustc_crate_store;
 extern crate rustc_driver as _;
 extern crate rustc_hir;
 extern crate rustc_lint;

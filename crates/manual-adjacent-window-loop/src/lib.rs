@@ -14,6 +14,7 @@
 //! `for window in values.windows(2)` with `window[0]` and `window[1]`.
 
 extern crate rustc_ast;
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
@@ -23,10 +24,11 @@ extern crate rustc_span;
 mod support;
 
 use rustc_ast::LitKind;
+use rustc_attr_ir::LangItem;
 use rustc_errors::{Applicability, DiagDecorator};
 use rustc_hir::{
-    BinOpKind, BindingMode, Expr, ExprKind, HirId, LangItem, Mutability, Node, Pat, PatKind,
-    StructTailExpr, UnOp,
+    BinOpKind, BindingMode, Expr, ExprKind, HirId, Mutability, Node, Pat, PatKind, StructTailExpr,
+    UnOp,
     def::Res,
     intravisit::{Visitor, walk_expr, walk_pat},
 };

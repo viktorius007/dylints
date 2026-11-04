@@ -10,6 +10,7 @@
 //! cover triggering and non-triggering forms for safe adoption.
 
 extern crate rustc_abi;
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;

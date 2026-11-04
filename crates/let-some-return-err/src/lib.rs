@@ -15,6 +15,7 @@
 //! diagnostic so callers can choose the documented replacement with confidence.
 
 extern crate rustc_ast;
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
@@ -23,10 +24,11 @@ extern crate rustc_span;
 use std::ops::ControlFlow;
 
 use rustc_ast::{LitFloatType, LitIntType, LitKind};
+use rustc_attr_ir::LangItem;
 use rustc_errors::{Applicability, DiagDecorator};
 use rustc_hir::{
-    Block, Body, ByRef, Expr, ExprKind, FnDecl, LangItem, LetStmt, MatchSource, Pat, PatKind,
-    QPath, Stmt, StmtKind, UnOp,
+    Block, Body, ByRef, Expr, ExprKind, FnDecl, LetStmt, MatchSource, Pat, PatKind, QPath, Stmt,
+    StmtKind, UnOp,
     def::{CtorKind, DefKind, Res},
     intravisit::{FnKind, Visitor, walk_expr, walk_stmt},
 };

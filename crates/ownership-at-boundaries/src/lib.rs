@@ -11,14 +11,16 @@
 //! expression-use analysis over the body. A parameter is reported only when the
 //! body never moves it and never mutates it, so every use could borrow instead.
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_hir_typeck;
 extern crate rustc_middle;
 extern crate rustc_span;
 
+use rustc_attr_ir::LangItem;
 use rustc_errors::DiagDecorator;
-use rustc_hir::{BindingMode, Body, FnDecl, HirId, LangItem, PatKind, intravisit::FnKind};
+use rustc_hir::{BindingMode, Body, FnDecl, HirId, PatKind, intravisit::FnKind};
 use rustc_hir_typeck::expr_use_visitor::{Delegate, ExprUseVisitor, PlaceBase, PlaceWithHirId};
 use rustc_lint::{LateContext, LateLintPass, LintContext};
 use rustc_middle::{

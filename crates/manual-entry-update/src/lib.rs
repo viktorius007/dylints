@@ -13,6 +13,7 @@
 //! methods. Each arm must use its entry binding exactly once, so the arm can
 //! move into an `and_modify` closure or an `or_insert_with` value.
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;

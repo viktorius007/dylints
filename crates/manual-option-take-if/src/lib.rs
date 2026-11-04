@@ -9,6 +9,7 @@
 //! name the same local place. The recommendation preserves the predicate while
 //! moving it to `Option::take_if`, which tests and takes the value in one call.
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
@@ -17,8 +18,9 @@ extern crate rustc_span;
 #[path = "../../chaining_lint_support.rs"]
 mod support;
 
+use rustc_attr_ir::LangItem;
 use rustc_hir::{
-    Expr, ExprKind, LangItem, UnOp,
+    Expr, ExprKind, UnOp,
     def::{CtorOf, DefKind, Res},
 };
 use rustc_lint::{LateContext, LateLintPass};

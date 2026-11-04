@@ -132,7 +132,7 @@ fn candidate_name(
     }
 
     // Require visibility limited to the defining module.
-    let module = cx.tcx.parent_module_from_def_id(local_def_id).to_def_id();
+    let module = rustc_span::def_id::ModId::from(cx.tcx.parent_module_from_def_id(local_def_id));
     if cx.tcx.visibility(local_def_id) != Visibility::Restricted(module) {
         return None;
     }

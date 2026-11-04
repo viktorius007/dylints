@@ -10,10 +10,10 @@
     reason = "the shared lint helpers intentionally ignore diagnostic builders and unmatched rustc variants"
 )]
 
+use rustc_attr_ir::LangItem;
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    BindingMode, Block, ByRef, Expr, ExprKind, HirId, LangItem, MatchSource, Pat, PatKind, Stmt,
-    StmtKind,
+    BindingMode, Block, ByRef, Expr, ExprKind, HirId, MatchSource, Pat, PatKind, Stmt, StmtKind,
     def::{DefKind, Res},
     intravisit::{Visitor, walk_expr},
 };

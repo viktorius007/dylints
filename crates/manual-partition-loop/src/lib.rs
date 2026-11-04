@@ -13,6 +13,7 @@
 //! inserted items, and accumulators are all checked through resolved
 //! definitions and local bindings.
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
