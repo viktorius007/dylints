@@ -97,8 +97,7 @@ fn line_break_fix(cx: &EarlyContext<'_>, previous: Span, current_start: BytePos)
     let indentation: String = location
         .file
         .get_line(location.line.saturating_sub(1))
-        .map(|line| line.chars().take_while(|ch| ch.is_whitespace()).collect())
-        .unwrap_or_default();
+        .map_or_default(|line| line.chars().take_while(|ch| ch.is_whitespace()).collect());
     let gap = previous.with_lo(previous.hi()).with_hi(current_start);
     // Replace existing whitespace, or insert before a non-whitespace separator.
     let replaced = if is_whitespace_gap(source_map, gap) {

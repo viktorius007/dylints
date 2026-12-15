@@ -16,7 +16,6 @@ extern crate rustc_span;
 #[cfg(test)]
 use serde as _;
 
-use rustc_ast::token::Delimiter;
 use rustc_ast::{LitKind, MetaItemInner, MetaItemKind};
 use rustc_attr_ir::{AttrArgs, AttrItem};
 use rustc_hir::{HirId, Item};
@@ -200,9 +199,6 @@ fn directional_attr_help(
     let AttrArgs::Delimited(args) = &attr.args else {
         return Help::text(help);
     };
-    if args.delim != Delimiter::Parenthesis {
-        return Help::text(help);
-    }
     let Some(outer_entries) = MetaItemKind::list_from_tokens(args.tokens.clone()) else {
         return Help::text(help);
     };

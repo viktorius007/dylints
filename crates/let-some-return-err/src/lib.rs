@@ -300,8 +300,8 @@ fn has_fixed_type(cx: &LateContext<'_>, expr: &Expr<'_>) -> bool {
         ),
         ExprKind::Path(ref qpath) => match cx.qpath_res(qpath, expr.hir_id) {
             Res::Def(
-                kind @ (DefKind::Const { .. }
-                | DefKind::AssocConst { .. }
+                kind @ (DefKind::Const
+                | DefKind::AssocConst
                 | DefKind::Static { .. }
                 | DefKind::Ctor(_, CtorKind::Const)),
                 def_id,

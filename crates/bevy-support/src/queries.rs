@@ -24,6 +24,7 @@ use super::{
 ///     let _ = bevy_support::mutable_query_component_parameters(cx, kind, local_def_id, component_crate, component_name);
 /// };
 /// ```
+#[must_use]
 pub fn mutable_query_component_parameters<'tcx>(
     cx: &LateContext<'tcx>,
     kind: FnKind<'tcx>,
@@ -57,6 +58,7 @@ pub fn mutable_query_component_parameters<'tcx>(
 ///     let _ = bevy_support::children_mutation_query_parameters(cx, kind, body, local_def_id);
 /// };
 /// ```
+#[must_use]
 pub fn children_mutation_query_parameters<'tcx>(
     cx: &LateContext<'tcx>,
     kind: FnKind<'tcx>,
@@ -91,6 +93,7 @@ pub fn children_mutation_query_parameters<'tcx>(
 ///     let _ = bevy_support::borrowed_reborrowable_parameters(cx, kind, local_def_id);
 /// };
 /// ```
+#[must_use]
 pub fn borrowed_reborrowable_parameters<'tcx>(
     cx: &LateContext<'tcx>,
     kind: FnKind<'tcx>,
@@ -133,6 +136,7 @@ pub fn borrowed_reborrowable_parameters<'tcx>(
 ///     let _ = bevy_support::zst_query_parameters(cx, kind, local_def_id);
 /// };
 /// ```
+#[must_use]
 pub fn zst_query_parameters<'tcx>(
     cx: &LateContext<'tcx>,
     kind: FnKind<'tcx>,
@@ -162,6 +166,7 @@ pub fn zst_query_parameters<'tcx>(
 ///     let _ = bevy_support::readonly_mut_query_parameters(cx, kind, body, local_def_id);
 /// };
 /// ```
+#[must_use]
 pub fn readonly_mut_query_parameters<'tcx>(
     cx: &LateContext<'tcx>,
     kind: FnKind<'tcx>,
@@ -206,6 +211,7 @@ pub fn readonly_mut_query_parameters<'tcx>(
 ///     let _ = bevy_support::shared_query_data_replacements(cx, parameter);
 /// };
 /// ```
+#[must_use]
 pub fn shared_query_data_replacements(
     cx: &LateContext<'_>,
     parameter: &rustc_hir::Ty<'_>,
@@ -257,6 +263,7 @@ pub fn shared_query_data_replacements(
 ///     let _ = bevy_support::unfiltered_entity_access_query_parameters(cx, kind, body, local_def_id);
 /// };
 /// ```
+#[must_use]
 pub fn unfiltered_entity_access_query_parameters<'tcx>(
     cx: &LateContext<'tcx>,
     kind: FnKind<'tcx>,
@@ -311,6 +318,7 @@ pub fn local_large_components(cx: &LateContext<'_>) -> impl Iterator<Item = Loca
 ///     let _ = bevy_support::wide_query_parameters(cx, kind, local_def_id);
 /// };
 /// ```
+#[must_use]
 pub fn wide_query_parameters<'tcx>(
     cx: &LateContext<'tcx>,
     kind: FnKind<'tcx>,
@@ -345,6 +353,7 @@ pub fn wide_query_parameters<'tcx>(
 ///     let _ = bevy_support::partially_used_query_data_parameters(cx, kind, body, local_def_id);
 /// };
 /// ```
+#[must_use]
 pub fn partially_used_query_data_parameters<'tcx>(
     cx: &LateContext<'tcx>,
     kind: FnKind<'tcx>,
@@ -389,6 +398,7 @@ pub fn partially_used_query_data_parameters<'tcx>(
 ///     let _ = bevy_support::presence_only_query_parameters(cx, kind, body, local_def_id);
 /// };
 /// ```
+#[must_use]
 pub fn presence_only_query_parameters<'tcx>(
     cx: &LateContext<'tcx>,
     kind: FnKind<'tcx>,
@@ -428,6 +438,7 @@ pub fn presence_only_query_parameters<'tcx>(
 ///     let _ = bevy_support::narrow_exclusive_system_parameters(cx, kind, body, local_def_id);
 /// };
 /// ```
+#[must_use]
 pub fn narrow_exclusive_system_parameters<'tcx>(
     cx: &LateContext<'tcx>,
     kind: FnKind<'tcx>,
@@ -473,6 +484,7 @@ pub fn narrow_exclusive_system_parameters<'tcx>(
 ///     let _ = bevy_support::large_component_change_filter_parameters(cx, kind, body, local_def_id);
 /// };
 /// ```
+#[must_use]
 pub fn large_component_change_filter_parameters<'tcx>(
     cx: &LateContext<'tcx>,
     kind: FnKind<'tcx>,

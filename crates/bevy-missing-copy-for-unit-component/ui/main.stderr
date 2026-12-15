@@ -22,6 +22,8 @@ LL | pub struct DocumentedMissing;
 warning: this unit component does not implement `Copy`
   --> $DIR/main.rs:18:9
    |
+LL | macro_rules! marker {
+...
 LL |         struct $name;
    |         ^^^^^^^^^^^^^
 ...
@@ -29,7 +31,6 @@ LL | marker!(GeneratedMissing);
    | ------------------------- in this macro invocation
    |
    = help: derive or implement `Copy`
-   = note: this warning originates in the macro `marker` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: this unit component does not implement `Copy`
   --> $DIR/main.rs:38:1

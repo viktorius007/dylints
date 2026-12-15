@@ -432,7 +432,7 @@ fn path_integer_constant(
     depth: usize,
 ) -> Option<u128> {
     // Accept only constant definitions and exclude trait defaults that can vary by implementation.
-    let Res::Def(DefKind::Const { .. } | DefKind::AssocConst { .. }, definition) = cx
+    let Res::Def(DefKind::Const | DefKind::AssocConst, definition) = cx
         .tcx
         .typeck(expr.hir_id.owner.def_id)
         .qpath_res(path, expr.hir_id)

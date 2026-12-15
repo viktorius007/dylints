@@ -82,6 +82,8 @@ LL |         Default::default()
 warning: struct update syntax hides fields behind `Default::default()`
   --> $DIR/main.rs:46:15
    |
+LL | macro_rules! request {
+...
 LL |             ..Default::default()
    |               ^^^^^^^^^^^^^^^^^^
 ...
@@ -89,7 +91,6 @@ LL |     let _macro = request!(5);
    |                  ----------- in this macro invocation
    |
    = help: set every field explicitly at the construction boundary
-   = note: this warning originates in the macro `request` (in Nightly b$DIRlds, run with -Z macro-backtrace for more info)
 
 warning: 10 warnings emitted
 

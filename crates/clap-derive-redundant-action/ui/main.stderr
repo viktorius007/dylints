@@ -101,6 +101,8 @@ LL |         #[arg(long, action = ArgAction::Set)]
 warning: Clap already infers `ArgAction::SetTrue` from this field type
   --> $DIR/main.rs:89:13
    |
+LL | macro_rules! generated_parser {
+...
 LL |             #[arg(long, action = ArgAction::SetTrue)]
    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ...
@@ -108,7 +110,6 @@ LL | generated_parser!();
    | ------------------- in this macro invocation
    |
    = help: remove the redundant `action` setting
-   = note: this warning originates in the macro `generated_parser` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: 13 warnings emitted
 

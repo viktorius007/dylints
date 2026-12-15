@@ -169,7 +169,7 @@ fn path_constant(cx: &LateContext<'_>, expr: &Expr<'_>, depth: usize) -> Option<
     let ExprKind::Path(path) = expr.kind else {
         return None;
     };
-    let Res::Def(DefKind::Const { .. } | DefKind::AssocConst { .. }, definition) = cx
+    let Res::Def(DefKind::Const | DefKind::AssocConst, definition) = cx
         .tcx
         .typeck(expr.hir_id.owner.def_id)
         .qpath_res(&path, expr.hir_id)

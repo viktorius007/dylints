@@ -34,6 +34,8 @@ LL |     let _ = broadcast::channel::<u8>(2 - 2);
 warning: Tokio channel capacity must be greater than zero
   --> $DIR/main.rs:35:9
    |
+LL | macro_rules! macro_zero_capacity {
+LL |     () => {
 LL |         ZERO_CAPACITY
    |         ^^^^^^^^^^^^^
 ...
@@ -41,7 +43,6 @@ LL |     let _ = mpsc::channel::<u8>(macro_zero_capacity!());
    |                                 ---------------------- in this macro invocation
    |
    = help: use a positive capacity
-   = note: this warning originates in the macro `macro_zero_capacity` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: Tokio channel capacity must be greater than zero
   --> $DIR/main.rs:63:33

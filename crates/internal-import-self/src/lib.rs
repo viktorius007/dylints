@@ -18,7 +18,7 @@ extern crate rustc_span;
 
 use rustc_errors::{Applicability, DiagDecorator};
 use rustc_hir::{
-    ItemKind, Mod, UsePath,
+    ItemKind, Mod, PathSegment, UseKind, UseTree,
     def::{DefKind, Res},
 };
 use rustc_lint::{LateContext, LateLintPass, Lint, LintContext};
@@ -62,18 +62,40 @@ fn check_module_items<'tcx>(cx: &LateContext<'tcx>, module: &'tcx Mod<'tcx>) {
     // Inspect only use items because other item paths do not express imports.
     for item_id in module.item_ids {
         let item = cx.tcx.hir_item(*item_id);
-        if let ItemKind::Use(tree) = item.kind {
-            check_use_path(cx, tree.prefix, &child_modules);
+        if let ItemKind::Use(tree) = &item.kind {
+            check_use_tree(cx, tree, None, None, &child_modules);
         }
     }
 }
 
-/// Check use path for this lint.
-fn check_use_path(cx: &LateContext<'_>, path: &UsePath<'_>, child_modules: &[DefId]) {
-    let Some(first_segment) = path.segments.first().and_then(|segment| match segment.res {
-        Res::Def(DefKind::Mod, def_id) => Some(def_id),
-        _ => None,
-    }) else {
+/// Check each import that previously lowered to a separate HIR item.
+fn check_use_tree(
+    cx: &LateContext<'_>,
+    tree: &UseTree<'_>,
+    root: Option<&PathSegment<'_>>,
+    parent_span: Option<Span>,
+    child_modules: &[DefId],
+) {
+    let root = root.or_else(|| tree.prefix.segments.first());
+    let span = tree.prefix.span;
+    let path_span = match tree.kind {
+        UseKind::Nested { items } => {
+            let prefix_span = parent_span.map_or(span, |parent| parent.to(span));
+            if !items.is_empty() {
+                for (child, _, _) in items {
+                    check_use_tree(cx, child, root, Some(prefix_span), child_modules);
+                }
+                return;
+            }
+            prefix_span
+        }
+        UseKind::Single(_) | UseKind::Glob => span,
+    };
+
+    let Some(root) = root else {
+        return;
+    };
+    let Res::Def(DefKind::Mod, first_segment) = root.res else {
         return;
     };
 
@@ -85,14 +107,11 @@ fn check_use_path(cx: &LateContext<'_>, path: &UsePath<'_>, child_modules: &[Def
 
     // Grouped imports lower to leaf spans such as `nested::Deep` in `use root::{nested::Deep}`,
     // so only suggest when the span starts at the first segment and holds the full path.
-    let starts_at_root = path
-        .segments
-        .first()
-        .is_some_and(|segment| segment.ident.span.lo() == path.span.lo());
+    let starts_at_root = root.ident.span.lo() == path_span.lo();
     let suggestion = cx
         .sess()
         .source_map()
-        .span_to_snippet(path.span)
+        .span_to_snippet(path_span)
         .ok()
         .filter(|snippet| starts_at_root && snippet.contains("::"))
         .map(|snippet| format!("self::{snippet}"));
@@ -100,7 +119,7 @@ fn check_use_path(cx: &LateContext<'_>, path: &UsePath<'_>, child_modules: &[Def
     emit_span_lint_with_help(
         cx,
         INTERNAL_IMPORT_SELF,
-        path.span,
+        path_span,
         "internal import should start with `self::`",
         "add `self::` to this import path",
         suggestion,

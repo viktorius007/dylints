@@ -30,6 +30,8 @@ LL |     let port = raw.parse::<u16>().map_err(|error| Error::from(error))?;
 warning: this `.map_err` only converts the error type
   --> $DIR/edge_cases.rs:35:28
    |
+LL | macro_rules! parse_port {
+LL |     ($raw:expr) => {
 LL |         $raw.parse::<u16>().map_err(Error::from)?
    |                            ^^^^^^^^^^^^^^^^^^^^^
 ...
@@ -37,7 +39,6 @@ LL |     Ok(parse_port!(raw))
    |        ---------------- in this macro invocation
    |
    = help: remove `.map_err(...)` and propagate the error with `?`, as in `Ok(value?)`
-   = note: this warning originates in the macro `parse_port` (in Nightly b$DIRlds, run with -Z macro-backtrace for more info)
 
 warning: this `.map_err` only converts the error type
   --> $DIR/edge_cases.rs:86:16

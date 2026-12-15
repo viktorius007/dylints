@@ -801,7 +801,11 @@ mod tests {
                 vec!["wasm"],
             ]
         );
-        assert!(table_names(&parse("target = 1\n[workspace]")).is_empty());
+        let expected_names: [Vec<&str>; 0] = [];
+        assert_eq!(
+            table_names(&parse("target = 1\n[workspace]")),
+            expected_names
+        );
     }
 
     /// Versions come from the shorthand or a `version` field in any table form.

@@ -230,12 +230,12 @@ fn string_literal_with_remaining(
         return None;
     };
     match cx.qpath_res(path, expr.hir_id) {
-        Res::Def(DefKind::Const { .. }, def_id) => {
+        Res::Def(DefKind::Const, def_id) => {
             // Read only a current-crate constant body; external values stay unknown.
             let body = cx.tcx.hir_maybe_body_owned_by(def_id.as_local()?)?;
             string_literal_with_remaining(cx, body.value, remaining - 1)
         }
-        Res::Def(DefKind::AssocConst { .. }, def_id) => {
+        Res::Def(DefKind::AssocConst, def_id) => {
             // Do not read trait items: an implementation can override their defaults.
             if cx.tcx.associated_item(def_id).container != AssocContainer::InherentImpl {
                 return None;

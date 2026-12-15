@@ -22,7 +22,11 @@ use rustc_hir::{
     def::{DefKind, Res},
 };
 use rustc_lint::{LateContext, LateLintPass, LintContext};
-use rustc_span::def_id::{CRATE_DEF_ID, DefId, LocalModId};
+use rustc_span::{
+    ExpnKind, MacroKind,
+    def_id::{CRATE_DEF_ID, DefId, LocalModId},
+    sym,
+};
 
 /// Largest accepted number of reachable public names exported by one module.
 const PUBLIC_NAME_LIMIT: usize = 25;
@@ -118,7 +122,15 @@ fn is_test_marker<Id>(cx: &LateContext<'_>, res: &Res<Id>) -> bool {
     let Node::Item(item) = cx.tcx.hir_node_by_def_id(local_def_id) else {
         return false;
     };
-    matches!(item.kind, ItemKind::Const(..))
+    let is_marker_item = match item.kind {
+        ItemKind::Const(..) => true,
+        ItemKind::Static(_, ident, ..) => matches!(
+            ident.span.ctxt().outer_expn_data().kind,
+            ExpnKind::Macro(MacroKind::Attr, sym::test | sym::bench)
+        ),
+        _ => false,
+    };
+    is_marker_item
         && cx
             .tcx
             .hir_attrs(item.hir_id())

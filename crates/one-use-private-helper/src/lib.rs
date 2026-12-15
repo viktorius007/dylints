@@ -147,7 +147,7 @@ fn candidate_name(
 }
 
 /// Returns whether an attribute leaves the function's role unchanged.
-fn is_neutral_attr(attr: &Attribute) -> bool {
+const fn is_neutral_attr(attr: &Attribute) -> bool {
     matches!(
         attr,
         Attribute::Parsed(

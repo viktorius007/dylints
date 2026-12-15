@@ -49,6 +49,8 @@ LL +     ["address", "full_name"].iter().any(|key| document.contains_key(*key))
 warning: a separate `contains_key` call can be folded into the array searched by `any`
   --> $DIR/main.rs:80:9
    |
+LL |   macro_rules! generated_gate {
+LL |       ($document:expr) => {
 LL | /         $document.contains_key("address")
 LL | |             || ["full_name"].iter().any(|key| $document.contains_key(*key))
    | |___________________________________________________________________________^
@@ -57,7 +59,6 @@ LL |       generated_gate!(document)
    |       ------------------------- in this macro invocation
    |
    = help: include the separate string literal in the array and remove this `||` gate
-   = note: this warning originates in the macro `generated_gate` (in Nightly b$DIRlds, run with -Z macro-backtrace for more info)
 
 warning: 4 warnings emitted
 

@@ -19,6 +19,8 @@ LL | |     matching: String,
 warning: this Schemars attribute duplicates Serde
   --> $DIR/main.rs:41:13
    |
+LL | macro_rules! duplicate_default {
+...
 LL |             #[schemars(default)]
    |             ^^^^^^^^^^^^^^^^^^^^
 ...
@@ -26,7 +28,6 @@ LL | duplicate_default!(MacroExample);
    | -------------------------------- in this macro invocation
    |
    = help: remove the redundant Schemars attribute
-   = note: this warning originates in the macro `duplicate_default` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: this Schemars attribute duplicates Serde
   --> $DIR/main.rs:57:9

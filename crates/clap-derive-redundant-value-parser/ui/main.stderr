@@ -49,6 +49,8 @@ LL |     #[arg(long, value_parser = clap::value_parser!(i64), help = "x(1, 2)")]
 warning: Clap derive already selects this parser from the field type
   --> $DIR/main.rs:68:13
    |
+LL | macro_rules! generated_parser {
+...
 LL |             #[arg(long, value_parser = clap::value_parser!(u16))]
    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ...
@@ -56,7 +58,6 @@ LL | generated_parser!();
    | ------------------- in this macro invocation
    |
    = help: remove the redundant `value_parser` setting
-   = note: this warning originates in the macro `generated_parser` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: 7 warnings emitted
 

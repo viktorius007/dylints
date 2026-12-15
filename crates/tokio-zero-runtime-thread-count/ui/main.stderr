@@ -34,6 +34,8 @@ LL |         .max_blocking_threads(1 / 2)
 warning: Tokio runtime thread count must be greater than zero
   --> $DIR/main.rs:44:9
    |
+LL | macro_rules! macro_zero_thread_count {
+LL |     () => {
 LL |         ZERO_THREAD_COUNT
    |         ^^^^^^^^^^^^^^^^^
 ...
@@ -41,7 +43,6 @@ LL |         .worker_threads(macro_zero_thread_count!())
    |                         -------------------------- in this macro invocation
    |
    = help: use a positive count, or remove this configuration to use Tokio's default
-   = note: this warning originates in the macro `macro_zero_thread_count` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: Tokio runtime thread count must be greater than zero
   --> $DIR/main.rs:70:56

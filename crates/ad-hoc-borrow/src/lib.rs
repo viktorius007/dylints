@@ -76,7 +76,6 @@ impl<'tcx> LateLintPass<'tcx> for AdHocBorrow {
         }
 
         let name = item.ident.name;
-        let target = target;
         cx.emit_span_lint(
             AD_HOC_BORROW,
             item.span,

@@ -106,6 +106,8 @@ LL |     world.spawn((Marker, unit()));
 warning: unit values are skipped when Bevy inserts this bundle
   --> $DIR/main.rs:24:22
    |
+LL | macro_rules! with_unit {
+LL |     ($component:expr) => {
 LL |         ($component, ())
    |                      ^^
 ...
@@ -113,11 +115,12 @@ LL |     world.spawn(with_unit!(Marker));
    |                 ------------------ in this macro invocation
    |
    = help: remove the unit value or use `spawn_empty` for an empty spawn
-   = note: this warning originates in the macro `with_unit` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: unit values are skipped when Bevy inserts this bundle
   --> $DIR/main.rs:30:22
    |
+LL | macro_rules! spawn_unit {
+LL |     ($world:expr) => {
 LL |         $world.spawn(())
    |                      ^^
 ...
@@ -125,7 +128,6 @@ LL |     spawn_unit!(world);
    |     ------------------ in this macro invocation
    |
    = help: remove the unit value or use `spawn_empty` for an empty spawn
-   = note: this warning originates in the macro `spawn_unit` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: unit values are skipped when Bevy inserts this bundle
   --> $DIR/main.rs:54:46

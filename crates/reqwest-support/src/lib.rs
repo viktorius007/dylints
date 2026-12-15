@@ -287,8 +287,7 @@ fn local_boolean_constant(
     hir_id: rustc_hir::HirId,
 ) -> Option<bool> {
     // Reject locals, associated constants, and external constants before querying CTFE.
-    let Res::Def(DefKind::Const { .. }, definition) = cx.typeck_results().qpath_res(path, hir_id)
-    else {
+    let Res::Def(DefKind::Const, definition) = cx.typeck_results().qpath_res(path, hir_id) else {
         return None;
     };
     if !definition.is_local() {
@@ -568,10 +567,8 @@ fn path_f32_constant(
     }
 
     // Follow only local constants and skip trait defaults that implementations can override.
-    if !matches!(
-        definition_kind,
-        DefKind::Const { .. } | DefKind::AssocConst { .. }
-    ) || cx.tcx.def_kind(cx.tcx.parent(definition)) == DefKind::Trait
+    if !matches!(definition_kind, DefKind::Const | DefKind::AssocConst)
+        || cx.tcx.def_kind(cx.tcx.parent(definition)) == DefKind::Trait
     {
         return None;
     }

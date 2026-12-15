@@ -601,10 +601,12 @@ fn case_attributes(source_map: &SourceMap, suite: &GeneratedTestSuite<'_>) -> Ve
 
     // Scan only the region between the first attribute and the function name.
     let (call_span, name_span) = (suite.call_span, suite.name_span);
-    if call_span.ctxt() != name_span.ctxt() || call_span.hi() > name_span.lo() {
+    let call_end = call_span.hi();
+    let name_start = name_span.lo();
+    if call_span.ctxt() != name_span.ctxt() || call_end > name_start {
         return attributes;
     }
-    let region = call_span.with_lo(call_span.hi()).with_hi(name_span.lo());
+    let region = call_span.with_lo(call_end).with_hi(name_start);
     let Ok(text) = source_map.span_to_snippet(region) else {
         return attributes;
     };

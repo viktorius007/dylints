@@ -427,6 +427,5 @@ fn query_for_each_entity_bindings(
     closure_body
         .params
         .first()
-        .map(|parameter| entity_proxy_pattern_bindings(cx, parameter.pat))
-        .unwrap_or_default()
+        .map_or_default(|parameter| entity_proxy_pattern_bindings(cx, parameter.pat))
 }

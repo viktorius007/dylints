@@ -618,10 +618,9 @@ fn consume_call_operands<'tcx>(
         has_guard_in_mutable_receivers(cx, body, guard_ty, args, state);
     let has_guard_input = has_guard_argument || has_mutable_receiver_guard;
     let destination_path = guard_place(body, async_body, destination);
-    let carried = identity_source
-        .as_ref()
-        .map(|source| transfer_guard_places(&state.places, source, &destination_path, None))
-        .unwrap_or_default();
+    let carried = identity_source.as_ref().map_or_default(|source| {
+        transfer_guard_places(&state.places, source, &destination_path, None)
+    });
     // Remove moved sources before installing the call result, including same-place assignments.
     for argument in args {
         let rustc_middle::mir::Operand::Move(source) = &argument.node else {

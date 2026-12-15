@@ -215,6 +215,7 @@ pub fn is_system_mutably_querying_camera(cx: &LateContext<'_>, def_id: DefId) ->
 ///     let _ = bevy_support::camera_fixed_update_system_spans(cx, expr);
 /// };
 /// ```
+#[must_use]
 pub fn camera_fixed_update_system_spans(cx: &LateContext<'_>, expr: &Expr<'_>) -> Vec<Span> {
     // Require the exact registration method and the fixed-update schedule.
     let Some(call) = app_method_call(cx, expr, "add_systems") else {

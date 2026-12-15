@@ -25,7 +25,7 @@ use rustc_hir::{
     intravisit::{self, FnKind, Visitor},
 };
 use rustc_lint::{LateContext, LateLintPass, Lint, LintContext};
-use rustc_span::{ExpnKind, MacroKind, Span, SyntaxContext, def_id::LocalDefId};
+use rustc_span::{ExpnKind, MacroKind, Span, SyntaxContext, def_id::LocalDefId, sym};
 
 /// `ASSERTION_THRESHOLD` configuration used by this lint.
 const ASSERTION_THRESHOLD: usize = 4;
@@ -136,12 +136,23 @@ fn emit_span_lint_with_help(
 
 /// Return whether a function is a `#[test]` function in a `--test` build.
 fn is_test_function(cx: &LateContext<'_>, local_def_id: LocalDefId) -> bool {
-    // The test harness replaces `#[test]` with a same-named marker constant in the same module.
+    // The test harness replaces `#[test]` with a same-named marker item in the same module.
     let name = cx.tcx.item_name(local_def_id.to_def_id());
     let module = cx.tcx.parent_module_from_def_id(local_def_id);
     cx.tcx.hir_module_free_items(module).any(|item_id| {
         let item = cx.tcx.hir_item(item_id);
-        matches!(item.kind, ItemKind::Const(ident, ..) if ident.name == name)
+        let is_named_marker_item = match item.kind {
+            ItemKind::Const(ident, ..) => ident.name == name,
+            ItemKind::Static(_, ident, ..) => {
+                ident.name == name
+                    && matches!(
+                        ident.span.ctxt().outer_expn_data().kind,
+                        ExpnKind::Macro(MacroKind::Attr, sym::test | sym::bench)
+                    )
+            }
+            _ => false,
+        };
+        is_named_marker_item
             && cx
                 .tcx
                 .hir_attrs(item.hir_id())

@@ -104,7 +104,8 @@ mod tests {
     fn success_uses_success_exit_code() {
         let mut stderr = Vec::new();
         assert_eq!(exit_code(Ok(()), &mut stderr), ExitCode::SUCCESS);
-        assert!(stderr.is_empty());
+        let expected_stderr: [u8; 0] = [];
+        assert_eq!(stderr, expected_stderr);
     }
 
     /// Failed command results retain one path-aware stderr diagnostic.

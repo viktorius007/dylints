@@ -141,7 +141,7 @@ fn duration_path_value<'tcx>(
     }
 
     // Only local non-trait constants have initializers that this lint can inspect.
-    if !matches!(kind, DefKind::Const { .. } | DefKind::AssocConst { .. }) {
+    if !matches!(kind, DefKind::Const | DefKind::AssocConst) {
         return None;
     }
     let initializer = local_constant_initializer(cx, expr, path)?;
@@ -344,7 +344,7 @@ fn local_constant_initializer<'tcx>(
 ) -> Option<&'tcx Expr<'tcx>> {
     // Resolve the path in the expression owner's type-checking context.
     let typeck = cx.tcx.typeck(expr.hir_id.owner.def_id);
-    let Res::Def(DefKind::Const { .. } | DefKind::AssocConst { .. }, definition) =
+    let Res::Def(DefKind::Const | DefKind::AssocConst, definition) =
         typeck.qpath_res(path, expr.hir_id)
     else {
         return None;

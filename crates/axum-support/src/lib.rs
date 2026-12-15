@@ -394,7 +394,7 @@ fn path_initializer<'tcx>(
     if let Res::Local(binding) = &resolution {
         return immutable_local_initializer(cx, *binding);
     }
-    let Res::Def(DefKind::Const { .. }, def_id) = resolution else {
+    let Res::Def(DefKind::Const, def_id) = resolution else {
         return None;
     };
     let body = cx.tcx.hir_maybe_body_owned_by(def_id.as_local()?)?;

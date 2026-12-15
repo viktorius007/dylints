@@ -177,7 +177,7 @@ pub(crate) fn collect_direct_query_refs<'tcx>(ty: Ty<'tcx>, references: &mut Vec
     }
     // Recurse through tuple query data while preserving element order.
     if let ty::Tuple(elements) = ty.kind() {
-        for element in elements.iter() {
+        for element in elements {
             collect_direct_query_refs(element, references);
         }
     }
@@ -202,7 +202,7 @@ pub(crate) fn collect_query_data_mut_components<'tcx>(
     }
     // Recurse through tuple query data while preserving element order.
     if let ty::Tuple(elements) = ty.kind() {
-        for element in elements.iter() {
+        for element in elements {
             collect_query_data_mut_components(element, components);
         }
     }

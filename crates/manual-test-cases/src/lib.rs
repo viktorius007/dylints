@@ -30,7 +30,7 @@ use rustc_hir::{
     intravisit::{self, FnKind, Visitor},
 };
 use rustc_lint::{LateContext, LateLintPass, Lint, LintContext};
-use rustc_span::{Span, Symbol, def_id::LocalDefId, sym};
+use rustc_span::{ExpnKind, MacroKind, Span, Symbol, def_id::LocalDefId, sym};
 
 dylint_support::documented_late_lint! {
     #[doc = include_str!("../README.md")]
@@ -233,12 +233,23 @@ fn has_test_case_attr(attrs: &[Attribute]) -> bool {
 
 /// Return whether a function is a `#[test]` function in a `--test` build.
 fn is_test_function(cx: &LateContext<'_>, local_def_id: LocalDefId) -> bool {
-    // The test harness replaces `#[test]` with a same-named marker constant in the same module.
+    // The test harness replaces `#[test]` with a same-named marker item in the same module.
     let name = cx.tcx.item_name(local_def_id.to_def_id());
     let module = cx.tcx.parent_module_from_def_id(local_def_id);
     cx.tcx.hir_module_free_items(module).any(|item_id| {
         let item = cx.tcx.hir_item(item_id);
-        matches!(item.kind, ItemKind::Const(ident, ..) if ident.name == name)
+        let is_named_marker_item = match item.kind {
+            ItemKind::Const(ident, ..) => ident.name == name,
+            ItemKind::Static(_, ident, ..) => {
+                ident.name == name
+                    && matches!(
+                        ident.span.ctxt().outer_expn_data().kind,
+                        ExpnKind::Macro(MacroKind::Attr, sym::test | sym::bench)
+                    )
+            }
+            _ => false,
+        };
+        is_named_marker_item
             && cx
                 .tcx
                 .hir_attrs(item.hir_id())
@@ -335,13 +346,12 @@ fn literal_case_source(
                 .rev()
                 .find(|binding| binding.hir_id == hir_id)
                 .is_some_and(|binding| binding.literal),
-            Res::Def(
-                DefKind::Const { .. } | DefKind::Static { .. } | DefKind::AssocConst { .. },
-                def_id,
-            ) => def_id
-                .as_local()
-                .and_then(|local_def_id| cx.tcx.hir_maybe_body_owned_by(local_def_id))
-                .is_some_and(|body| literal_case_source(cx, body.value, case_list_bindings)),
+            Res::Def(DefKind::Const | DefKind::Static { .. } | DefKind::AssocConst, def_id) => {
+                def_id
+                    .as_local()
+                    .and_then(|local_def_id| cx.tcx.hir_maybe_body_owned_by(local_def_id))
+                    .is_some_and(|body| literal_case_source(cx, body.value, case_list_bindings))
+            }
             _ => false,
         },
         ExprKind::AddrOf(_, _, inner) | ExprKind::MethodCall(_, inner, _, _) => {

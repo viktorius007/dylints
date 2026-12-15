@@ -16,7 +16,6 @@ extern crate rustc_lint;
 extern crate rustc_middle;
 extern crate rustc_span;
 
-use rustc_ast::token::Delimiter;
 use rustc_ast::{LitKind, MetaItemInner, MetaItemKind, MetaItemLit};
 use rustc_attr_ir::{AttrArgs, AttrItem, Attribute};
 use rustc_errors::{Applicability, DiagDecorator};
@@ -409,9 +408,7 @@ pub fn attr_entries<'key>(
     key: &'key str,
 ) -> impl Iterator<Item = MetaItemInner> + 'key {
     match &attr.args {
-        AttrArgs::Delimited(args) if args.delim == Delimiter::Parenthesis => {
-            MetaItemKind::list_from_tokens(args.tokens.clone())
-        }
+        AttrArgs::Delimited(args) => MetaItemKind::list_from_tokens(args.tokens.clone()),
         _ => None,
     }
     .unwrap_or_default()
@@ -536,12 +533,11 @@ pub fn namespace_string_values<'attr>(
 /// ```
 #[must_use]
 pub fn attr_is_single_entry(attr: &AttrItem, key: &str) -> bool {
-    matches!(match &attr.args {
-        AttrArgs::Delimited(args) if args.delim == Delimiter::Parenthesis => {
-            MetaItemKind::list_from_tokens(args.tokens.clone())
-        }
+    let entries = match &attr.args {
+        AttrArgs::Delimited(args) => MetaItemKind::list_from_tokens(args.tokens.clone()),
         _ => None,
-    }.as_deref(), Some([entry]) if entry_key(entry) == Some(key))
+    };
+    matches!(entries.as_deref(), Some([entry]) if entry_key(entry) == Some(key))
 }
 
 /// Serialization and deserialization values of one directional Serde entry.

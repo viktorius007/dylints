@@ -74,6 +74,7 @@ pub fn local_unit_components_missing_trait(
 ///     let _ = bevy_support::missing_trait_derive(cx, target, marker_trait);
 /// };
 /// ```
+#[must_use]
 pub fn missing_trait_derive(
     cx: &LateContext<'_>,
     target: LocalDefId,

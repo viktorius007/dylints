@@ -720,7 +720,7 @@ fn path_constant(
     depth: usize,
 ) -> Option<ConstantNumber> {
     // Resolve only local constants and inherent associated constants.
-    let Res::Def(DefKind::Const { .. } | DefKind::AssocConst { .. }, definition) =
+    let Res::Def(DefKind::Const | DefKind::AssocConst, definition) =
         cx.qpath_res(&path, expr.hir_id)
     else {
         return None;
@@ -854,7 +854,7 @@ fn is_constant_vec3_operand(cx: &LateContext<'_>, expr: &Expr<'_>) -> bool {
     // Exclude resolved const paths without interpreting arbitrary vector values.
     matches!(
         cx.typeck_results().qpath_res(&path, expr.hir_id),
-        Res::Def(DefKind::Const { .. } | DefKind::AssocConst { .. }, _)
+        Res::Def(DefKind::Const | DefKind::AssocConst, _)
     )
 }
 
