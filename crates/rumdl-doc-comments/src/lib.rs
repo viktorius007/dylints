@@ -7,6 +7,8 @@
 //! implementation preserves rule filtering and fix metadata so callers receive
 //! ordinary lint diagnostics with the same formatting guidance as Markdown.
 
+extern crate rustc_ast;
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_span;
@@ -27,13 +29,14 @@ use rumdl_lib::{
     rule::{LintWarning, Rule},
     rules::{MD013LineLength, all_rules, filter_rules},
 };
+use rustc_ast::attr::AttributeExt;
+use rustc_attr_ir::Attribute;
 use rustc_errors::{Applicability, DiagDecorator};
-use rustc_hir::{Attribute, FieldDef, ForeignItem, ImplItem, Item, TraitItem, Variant};
+use rustc_hir::{FieldDef, ForeignItem, ImplItem, Item, TraitItem, Variant};
 use rustc_lint::{LateContext, LateLintPass, Lint, LintContext};
 use rustc_span::{
     Span, Symbol,
     def_id::{CRATE_DEF_ID, LocalDefId},
-    sym,
 };
 
 dylint_support::documented_late_lint_with_pass! {
@@ -238,10 +241,9 @@ fn exact_doc_comment_source(cx: &LateContext<'_>, attrs: &[Attribute]) -> Option
     // Only exact line-doc-comment source is safe to replace. Attribute and block forms still lint
     // through the normalized fallback because rumdl cannot restore those Rust syntaxes here.
     for attr in attrs {
-        if doc_attr_text(attr).is_none() {
+        let Some((_, _, attr_span)) = attr.doc_str_and_fragment_kind() else {
             continue;
-        }
-        let attr_span = attr.span();
+        };
         if attr_span.from_expansion() {
             continue;
         }
@@ -415,8 +417,7 @@ fn restore_doc_comment_block(block: &DocCommentBlock, markdown: &str) -> String 
 
 /// Helper for doc attr text analysis.
 fn doc_attr_text(attr: &Attribute) -> Option<Symbol> {
-    attr.doc_str()
-        .or_else(|| attr.has_name(sym::doc).then(|| attr.value_str()).flatten())
+    attr.doc_str_and_fragment_kind().map(|(text, _, _)| text)
 }
 
 /// Helper for warning message analysis.

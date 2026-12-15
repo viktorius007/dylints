@@ -56,7 +56,7 @@ impl<'tcx> LateLintPass<'tcx> for SerdeSkipSerializingRoundtrip {
                 cx,
                 SERDE_SKIP_SERIALIZING_ROUNDTRIP,
                 field.hir_id,
-                skip_serializing.span(),
+                skip_serializing.span,
                 "`skip_serializing` does not skip deserializing this field",
                 Help::text(
                     "use `skip`, add `skip_deserializing`, or provide a default for deserialization",

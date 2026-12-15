@@ -8,18 +8,22 @@
 //! generated code and unsupported syntax conservative, then reports a focused
 //! diagnostic so callers can choose the documented replacement with confidence.
 
+extern crate rustc_ast;
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_span;
 
 use pulldown_cmark::{Event, Parser, Tag, TagEnd};
+use rustc_ast::attr::AttributeExt;
+use rustc_attr_ir::Attribute;
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Attribute, FieldDef, ForeignItem, ImplItem, ImplItemImplKind, ImplItemKind, Item, ItemKind,
-    TraitItem, TraitItemKind, Variant,
+    FieldDef, ForeignItem, ImplItem, ImplItemImplKind, ImplItemKind, Item, ItemKind, TraitItem,
+    TraitItemKind, Variant,
 };
 use rustc_lint::{LateContext, LateLintPass, LintContext};
-use rustc_span::{Span, def_id::CRATE_DEF_ID, def_id::LocalDefId, sym};
+use rustc_span::{Span, def_id::CRATE_DEF_ID, def_id::LocalDefId};
 
 /// Minimum prose words required for an ordinary public API item.
 const ITEM_MINIMUM_WORDS: usize = 20;
@@ -106,7 +110,10 @@ impl<'tcx> LateLintPass<'tcx> for InsufficientPublicDocumentation {
             ItemKind::Mod(..) => ApiKind::Module,
             ItemKind::Fn { .. } => ApiKind::Callable("function"),
             // Re-exports and impl blocks do not define independent API documentation.
-            ItemKind::Use(..) | ItemKind::Impl(..) | ItemKind::GlobalAsm { .. } => return,
+            ItemKind::Use(..)
+            | ItemKind::Impl(..)
+            | ItemKind::GlobalAsm { .. }
+            | ItemKind::TestBinderConstraints { .. } => return,
             ItemKind::ExternCrate(..)
             | ItemKind::Static(..)
             | ItemKind::Const(..)
@@ -214,10 +221,7 @@ fn normalized_docs(attrs: &[Attribute]) -> String {
     let mut docs = String::new();
     // Concatenate only documentation attributes so unrelated attributes stay invisible.
     for attr in attrs {
-        let Some(text) = attr
-            .doc_str()
-            .or_else(|| attr.has_name(sym::doc).then(|| attr.value_str()).flatten())
-        else {
+        let Some(text) = attr.doc_str_and_fragment_kind().map(|(text, _, _)| text) else {
             continue;
         };
 

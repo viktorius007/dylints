@@ -13,14 +13,15 @@
 
 use std::collections::HashSet;
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_span;
 
+use rustc_attr_ir::{Attribute, AttributeKind};
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Attribute, Body, Expr, ItemKind,
-    attrs::AttributeKind,
+    Body, Expr, ItemKind,
     intravisit::{self, FnKind, Visitor},
 };
 use rustc_lint::{LateContext, LateLintPass, Lint, LintContext};

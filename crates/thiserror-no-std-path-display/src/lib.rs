@@ -90,8 +90,8 @@ fn report(cx: &EarlyContext<'_>, span: Span) {
 fn is_path_type(field: &FieldDef) -> bool {
     // Peel references before checking the written terminal type name.
     let mut ty = &field.ty;
-    while let TyKind::Ref(_, inner) = &ty.kind {
-        ty = &inner.ty;
+    while let TyKind::Ref(_, inner, _) = &ty.kind {
+        ty = inner;
     }
     let TyKind::Path(None, path) = &ty.kind else {
         return false;

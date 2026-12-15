@@ -67,7 +67,7 @@ impl<'tcx> LateLintPass<'tcx> for SerdeAllFieldsDefault {
 
         cx.emit_span_lint(
             SERDE_ALL_FIELDS_DEFAULT,
-            first_attr.span(),
+            first_attr.span,
             DiagDecorator(move |diag| {
                 let _configured = diag.primary_message(
                     "all fields use `serde(default)` with a derived `Default` implementation",

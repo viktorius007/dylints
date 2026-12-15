@@ -256,7 +256,7 @@ impl<'a, 'tcx> ParameterCollection<'a, 'tcx> {
 
         // Ordinary tuples request every contained system parameter at the same time.
         if let ty::TyKind::Tuple(elements) = parameter.kind() {
-            for element in *elements {
+            for element in elements {
                 self.collect_supported(element, span, param_sets);
             }
             return;
@@ -644,15 +644,15 @@ fn parse_query_data<'tcx>(
     // References declare the component access and mutability directly.
     if let ty::TyKind::Ref(_, component, mutability) = data.kind() {
         return Some(vec![ComponentAccess {
-            component: *component,
-            is_mutable: *mutability == rustc_hir::Mutability::Mut,
+            component,
+            is_mutable: mutability == rustc_hir::Mutability::Mut,
         }]);
     }
 
     if let ty::TyKind::Tuple(elements) = data.kind() {
         let mut accesses = Vec::new();
         // Every tuple member participates in the same query access set.
-        for element in *elements {
+        for element in elements {
             accesses.extend(parse_query_data(cx, element)?);
         }
         return Some(accesses);
@@ -760,7 +760,7 @@ fn parse_or_query_filter<'tcx>(
     let mut alternatives = Vec::new();
     // Preserve branch order while refusing expansions above the static bound.
     // Keep the expansion bounded before extending the accumulated branch list.
-    for alternative in *filters {
+    for alternative in filters {
         let branches = parse_query_filter(cx, alternative)?;
         if alternatives.len().saturating_add(branches.len()) > MAX_FILTER_ALTERNATIVES {
             return None;

@@ -117,7 +117,7 @@ fn is_guard_live_at_suspension<'tcx>(
             .iter_enumerated()
             .find_map(|(block, data)| {
                 // Match source span and resolved method to distinguish same-typed calls.
-                let terminator = data.terminator();
+                let terminator = &data.terminator;
                 if !terminator.source_info.span.contains(expr.span) {
                     return None;
                 }
@@ -217,7 +217,7 @@ fn advance_guard_state<'tcx>(
         return None;
     }
 
-    let terminator = data.terminator();
+    let terminator = &data.terminator;
     consume_terminator_operands(cx, body, async_body, guard_ty, &terminator.kind, &mut state);
     // Give each successor its own state and seed the matched call result on its return edge.
     Some(
@@ -316,7 +316,7 @@ fn guard_place<'tcx>(
         Some(ProjectionElem::Field(field, _)),
         TyKind::Ref(_, pointee, _),
     ) = (first, second, third, local_decl.ty.kind())
-        && matches!(pointee.kind(), TyKind::Coroutine(def_id, _) if *def_id == async_body.to_def_id())
+        && matches!(pointee.kind(), TyKind::Coroutine(def_id, _) if def_id == async_body.to_def_id())
     {
         return GuardPlace {
             base: GuardBase::CoroutineField { variant, field },
@@ -429,7 +429,8 @@ fn update_guard_state<'tcx>(
             clear_guard_place(&mut state.places, &local_guard_place(*local));
             let _discarded_reference_targets = state.references.remove(local);
         }
-        StatementKind::FakeRead(_)
+        StatementKind::StorageAlloc(_)
+        | StatementKind::FakeRead(_)
         | StatementKind::SetDiscriminant { .. }
         | StatementKind::PlaceMention(_)
         | StatementKind::AscribeUserType(..)
@@ -669,7 +670,7 @@ fn is_direct_identity_body(body: &rustc_middle::mir::Body<'_>) -> bool {
     // A body with another argument, block, or exit can transform the value.
     (body.arg_count == 1
         && body.basic_blocks.len() == 1
-        && matches!(&block.terminator().kind, TerminatorKind::Return))
+        && matches!(&block.terminator.kind, TerminatorKind::Return))
         && returns_the_sole_argument(block)
 }
 
@@ -685,7 +686,10 @@ fn returns_the_sole_argument(block: &rustc_middle::mir::BasicBlockData<'_>) -> b
             {
                 has_argument_return = true;
             }
-            StatementKind::StorageLive(_) | StatementKind::StorageDead(_) | StatementKind::Nop => {}
+            StatementKind::StorageLive(_)
+            | StatementKind::StorageDead(_)
+            | StatementKind::StorageAlloc(_)
+            | StatementKind::Nop => {}
             StatementKind::Assign(_)
             | StatementKind::FakeRead(_)
             | StatementKind::SetDiscriminant { .. }
@@ -803,7 +807,7 @@ fn is_mutable_guard_reference<'tcx>(
     matches!(
         ty.kind(),
         TyKind::Ref(_, pointee, rustc_hir::Mutability::Mut)
-            if type_contains_guard(cx, *pointee, guard_ty)
+            if type_contains_guard(cx, pointee, guard_ty)
     )
 }
 
@@ -856,13 +860,13 @@ fn type_structure_contains_guard<'tcx>(
     // Visit instantiated generic arguments and fields under type-level cycle protection.
     match ty.kind() {
         TyKind::Adt(adt, arguments) => {
-            adt_contains_guard_with_seen(cx, *adt, arguments, guard_ty, seen)
+            adt_contains_guard_with_seen(cx, adt, arguments, guard_ty, seen)
         }
         TyKind::Array(element, _)
         | TyKind::Slice(element)
         | TyKind::Ref(_, element, _)
         | TyKind::RawPtr(element, _) => {
-            has_guard_in_child_types(cx, std::iter::once(*element), guard_ty, seen)
+            has_guard_in_child_types(cx, std::iter::once(element), guard_ty, seen)
         }
         TyKind::Tuple(elements) => has_guard_in_child_types(cx, elements.iter(), guard_ty, seen),
         // Closure and coroutine arguments encode captured values in their upvar tuple.
@@ -883,6 +887,7 @@ fn type_structure_contains_guard<'tcx>(
         | TyKind::Foreign(_)
         | TyKind::Str
         | TyKind::Pat(..)
+        | TyKind::View(..)
         | TyKind::FnDef(..)
         | TyKind::FnPtr(..)
         | TyKind::UnsafeBinder(_)
@@ -923,7 +928,7 @@ enum CaptureKind {
 /// Inspect the selected closure or coroutine capture tuple for a retained guard.
 fn has_guard_in_capture<'tcx>(
     cx: &LateContext<'tcx>,
-    arguments: rustc_middle::ty::GenericArgsRef<'tcx>,
+    arguments: rustc_middle::ty::GenericArgs<'tcx>,
     kind: CaptureKind,
     guard_ty: rustc_middle::ty::Ty<'tcx>,
     seen: &mut HashSet<rustc_middle::ty::Ty<'tcx>>,
@@ -941,7 +946,7 @@ fn has_guard_in_capture<'tcx>(
 fn adt_contains_guard_with_seen<'tcx>(
     cx: &LateContext<'tcx>,
     adt: rustc_middle::ty::AdtDef<'tcx>,
-    arguments: rustc_middle::ty::GenericArgsRef<'tcx>,
+    arguments: rustc_middle::ty::GenericArgs<'tcx>,
     guard_ty: rustc_middle::ty::Ty<'tcx>,
     seen: &mut HashSet<rustc_middle::ty::Ty<'tcx>>,
 ) -> bool {
@@ -970,11 +975,11 @@ fn pending_variant<'tcx>(
     block: BasicBlock,
 ) -> Option<VariantIdx> {
     let data = body.basic_blocks.get(block)?;
-    if !matches!(&data.terminator().kind, TerminatorKind::Return) {
+    if !matches!(&data.terminator.kind, TerminatorKind::Return) {
         return None;
     }
 
-    let span = data.terminator().source_info.span;
+    let span = data.terminator.source_info.span;
     let (poll_def_id, pending_variant) = poll_pending_variant(cx, span)?;
     // Confirm the returned Poll value is Pending before reading its coroutine discriminant.
     let returns_pending = data.statements.iter().any(|statement| {
@@ -1013,7 +1018,7 @@ fn pending_variant<'tcx>(
         matches!(
             place.ty(body, cx.tcx).ty.kind(),
             TyKind::Coroutine(def_id, _)
-                if *def_id == async_body.to_def_id()
+                if def_id == async_body.to_def_id()
         )
         .then_some(*variant_index)
     })

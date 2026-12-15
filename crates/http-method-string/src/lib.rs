@@ -132,8 +132,11 @@ impl<'tcx> LateLintPass<'tcx> for HttpMethodString {
             .iter()
             .zip(arg_names)
             .zip(sig_inputs)
-            .filter_map(|((ty, maybe_ident), param_ty)| {
-                maybe_ident.map(|ident| (ident, ty.span, *param_ty))
+            .filter_map(|((ty, param), param_ty)| {
+                let PatKind::Binding(_, _, ident, None) = param.pat.kind else {
+                    return None;
+                };
+                Some((ident, ty.span, *param_ty))
             })
             .for_each(|(ident, span, param_ty)| {
                 self.check_named_ty(cx, "parameter", ident.name, span, param_ty);

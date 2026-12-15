@@ -188,14 +188,18 @@ fn check_body_params(cx: &LateContext<'_>, params: &[Param<'_>]) {
 }
 
 /// Check the named parameters of a required trait method by their resolved types.
-fn check_required_params(cx: &LateContext<'_>, def_id: LocalDefId, arg_names: &[Option<Ident>]) {
+fn check_required_params(cx: &LateContext<'_>, def_id: LocalDefId, arg_names: &[Param<'_>]) {
     let sig = cx.tcx.fn_sig(def_id).instantiate_identity().skip_norm_wip();
     // Pair each resolved parameter type with its optional binding name.
     sig.inputs()
         .skip_binder()
         .iter()
         .zip(arg_names)
-        .filter_map(|(ty, ident)| ident.filter(|_| is_bool_ty(*ty)).map(|ident| (*ty, ident)))
+        .filter_map(|(ty, param)| {
+            binding_ident(param.pat)
+                .filter(|_| is_bool_ty(*ty))
+                .map(|ident| (*ty, ident))
+        })
         .for_each(|(_, ident)| check_prefixed_ident(cx, "parameter", ident, PrefixStyle::Snake));
 }
 

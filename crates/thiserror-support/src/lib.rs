@@ -12,6 +12,7 @@
 //! `#[error(...)]` attributes with the same token rules thiserror uses.
 
 extern crate rustc_ast;
+extern crate rustc_attr_ir;
 extern crate rustc_driver as _;
 extern crate rustc_errors;
 extern crate rustc_hir;
@@ -24,6 +25,7 @@ pub mod format;
 
 use self::format::ErrorAttr;
 use dylint_linting as _;
+use rustc_attr_ir::Attribute;
 use rustc_errors::{Applicability, DiagDecorator};
 use rustc_hir::{FieldDef, HirId, Item, ItemKind, VariantData};
 use rustc_lint::{LateContext, Lint, LintContext as _};
@@ -168,8 +170,14 @@ fn attr_spans(cx: &LateContext<'_>, hir_id: HirId, name: &str) -> Vec<Span> {
     cx.tcx
         .hir_attrs(hir_id)
         .iter()
-        .filter(|attr| attr.path().as_slice() == [name])
-        .map(rustc_hir::Attribute::span)
+        .filter_map(|attr| match attr {
+            Attribute::Tool { item, .. } | Attribute::DeriveHelper(item)
+                if item.path.segments.as_ref() == [name] =>
+            {
+                Some(item.span)
+            }
+            _ => None,
+        })
         .collect()
 }
 

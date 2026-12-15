@@ -261,7 +261,7 @@ fn is_local(cx: &LateContext<'_>, expr: &Expr<'_>, local_id: HirId) -> bool {
 /// error type unchanged, so the diagnostic only explains the rewrite.
 fn emit_map_err_lint(cx: &LateContext<'_>, expr: &Expr<'_>, receiver: &Expr<'_>) {
     // A receiver from another expansion has no user-written boundary to cut at.
-    let shares_context = receiver.span.eq_ctxt(expr.span);
+    let shares_context = receiver.span.ctxt() == expr.span.ctxt();
     let span = if shares_context {
         expr.span.with_lo(receiver.span.hi())
     } else {

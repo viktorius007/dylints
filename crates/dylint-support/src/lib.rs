@@ -61,7 +61,7 @@ macro_rules! documented_pre_expansion_lint {
             }
         }
 
-        rustc_session::declare_lint!($(#[$attr])* $vis $NAME, $Level, $desc);
+        dylint_linting::declare_lint!($(#[$attr])* $vis $NAME, $Level, $desc,);
 
         #[doc = concat!("Pre-expansion lint pass for `", stringify!($NAME), "`.")]
         #[derive(Clone, Copy, Debug, Default)]
@@ -102,7 +102,7 @@ macro_rules! documented_early_lint {
             }
         }
 
-        rustc_session::declare_lint!($(#[$attr])* $vis $NAME, $Level, $desc);
+        dylint_linting::declare_lint!($(#[$attr])* $vis $NAME, $Level, $desc,);
 
         #[doc = concat!("Early lint pass for `", stringify!($NAME), "`.")]
         #[derive(Clone, Copy, Debug, Default)]
@@ -143,7 +143,7 @@ macro_rules! documented_early_lint_with_pass {
             }
         }
 
-        rustc_session::declare_lint!($(#[$attr])* $vis $NAME, $Level, $desc);
+        dylint_linting::declare_lint!($(#[$attr])* $vis $NAME, $Level, $desc,);
 
         #[doc = concat!("Early lint pass for `", stringify!($Pass), "`.")]
         impl rustc_lint::LintPass for $Pass {
@@ -181,7 +181,7 @@ macro_rules! documented_late_lint {
             }
         }
 
-        rustc_session::declare_lint!($(#[$attr])* $vis $NAME, $Level, $desc);
+        dylint_linting::declare_lint!($(#[$attr])* $vis $NAME, $Level, $desc,);
 
         #[doc = concat!("Late lint pass for `", stringify!($NAME), "`.")]
         #[derive(Clone, Copy, Debug, Default)]
@@ -222,7 +222,7 @@ macro_rules! documented_late_lint_with_pass {
             }
         }
 
-        rustc_session::declare_lint!($(#[$attr])* $vis $NAME, $Level, $desc);
+        dylint_linting::declare_lint!($(#[$attr])* $vis $NAME, $Level, $desc,);
 
         impl rustc_lint::LintPass for $Pass {
             /// Return the stable pass name used by rustc diagnostics.

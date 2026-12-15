@@ -135,11 +135,11 @@ pub(crate) fn collect_shared_reference_replacements(
     data: &rustc_hir::Ty<'_>,
     replacements: &mut Vec<(Span, String)>,
 ) {
-    if let rustc_hir::TyKind::Ref(_, mutable) = data.kind
-        && mutable.mutbl == Mutability::Mut
+    if let rustc_hir::TyKind::Ref(_, referent, mutability) = data.kind
+        && mutability == Mutability::Mut
     {
         // Rebuild the prefix from its tokens so an explicit lifetime survives.
-        let prefix = data.span.until(mutable.ty.span);
+        let prefix = data.span.until(referent.span);
         let Ok(text) = cx.tcx.sess.source_map().span_to_snippet(prefix) else {
             return;
         };
@@ -172,12 +172,12 @@ pub(crate) fn direct_query_refs(ty: Ty<'_>) -> impl Iterator<Item = Ty<'_>> {
 pub(crate) fn collect_direct_query_refs<'tcx>(ty: Ty<'tcx>, references: &mut Vec<Ty<'tcx>>) {
     // Record a direct reference leaf and stop descending that branch.
     if let ty::Ref(_, inner, _) = ty.kind() {
-        references.push(*inner);
+        references.push(inner);
         return;
     }
     // Recurse through tuple query data while preserving element order.
     if let ty::Tuple(elements) = ty.kind() {
-        for element in *elements {
+        for element in elements.iter() {
             collect_direct_query_refs(element, references);
         }
     }
@@ -197,12 +197,12 @@ pub(crate) fn collect_query_data_mut_components<'tcx>(
 ) {
     // Record a direct mutable reference leaf and stop descending that branch.
     if let ty::Ref(_, inner, Mutability::Mut) = ty.kind() {
-        components.push(*inner);
+        components.push(inner);
         return;
     }
     // Recurse through tuple query data while preserving element order.
     if let ty::Tuple(elements) = ty.kind() {
-        for element in *elements {
+        for element in elements.iter() {
             collect_query_data_mut_components(element, components);
         }
     }
@@ -262,7 +262,7 @@ pub(crate) fn query_access_width<'tcx>(
 ) -> (usize, usize) {
     // Count reference leaves directly, including their mutability.
     if let ty::Ref(_, _, mutability) = ty.kind() {
-        return (1, usize::from(*mutability == Mutability::Mut));
+        return (1, usize::from(mutability == Mutability::Mut));
     }
     // Sum nested tuple widths before resolving custom QueryData fields.
     if let ty::Tuple(elements) = ty.kind() {
@@ -1066,7 +1066,7 @@ impl ChildrenMutationVisitor<'_, '_> {
     fn is_mutable_children(&self, expr: &Expr<'_>) -> bool {
         let ty = self.cx.typeck_results().expr_ty(expr);
         if let ty::Ref(_, inner, Mutability::Mut) = ty.kind() {
-            return type_is_named(self.cx, *inner, "bevy_ecs", "Children");
+            return type_is_named(self.cx, inner, "bevy_ecs", "Children");
         }
         if let ty::Adt(..) = ty.kind()
             && type_is_named(self.cx, ty, "bevy_ecs", "Mut")

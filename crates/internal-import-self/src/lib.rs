@@ -18,11 +18,14 @@ extern crate rustc_span;
 
 use rustc_errors::{Applicability, DiagDecorator};
 use rustc_hir::{
-    HirId, ItemKind, Mod, UsePath,
+    ItemKind, Mod, UsePath,
     def::{DefKind, Res},
 };
 use rustc_lint::{LateContext, LateLintPass, Lint, LintContext};
-use rustc_span::{Span, def_id::DefId};
+use rustc_span::{
+    Span,
+    def_id::{DefId, LocalModId},
+};
 
 dylint_support::documented_late_lint! {
     #[doc = include_str!("../README.md")]
@@ -34,7 +37,12 @@ dylint_support::documented_late_lint! {
 
 impl<'tcx> LateLintPass<'tcx> for InternalImportSelf {
     /// Check mod for this lint.
-    fn check_mod(&mut self, cx: &LateContext<'tcx>, module: &'tcx Mod<'tcx>, _hir_id: HirId) {
+    fn check_mod(
+        &mut self,
+        cx: &LateContext<'tcx>,
+        module: &'tcx Mod<'tcx>,
+        _module_id: LocalModId,
+    ) {
         check_module_items(cx, module);
     }
 }
@@ -54,8 +62,8 @@ fn check_module_items<'tcx>(cx: &LateContext<'tcx>, module: &'tcx Mod<'tcx>) {
     // Inspect only use items because other item paths do not express imports.
     for item_id in module.item_ids {
         let item = cx.tcx.hir_item(*item_id);
-        if let ItemKind::Use(path, _) = item.kind {
-            check_use_path(cx, path, &child_modules);
+        if let ItemKind::Use(tree) = item.kind {
+            check_use_path(cx, tree.prefix, &child_modules);
         }
     }
 }

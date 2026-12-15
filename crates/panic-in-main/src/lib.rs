@@ -11,15 +11,16 @@
 //! generated code and unsupported syntax conservative, then reports a focused
 //! diagnostic so callers can choose the documented replacement with confidence.
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
 extern crate rustc_span;
 
+use rustc_attr_ir::{Attribute, AttributeKind};
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Attribute, Body, Expr, ExprKind, FnDecl,
-    attrs::AttributeKind,
+    Body, Expr, ExprKind, FnDecl,
     intravisit::{FnKind, Visitor, walk_expr},
 };
 use rustc_lint::{LateContext, LateLintPass, Lint, LintContext};
@@ -116,10 +117,9 @@ fn test_function(cx: &LateContext<'_>, local_def_id: LocalDefId) -> bool {
     let attrs: &[Attribute] = cx.tcx.hir_attrs(hir_id);
 
     // Match the local test-lint convention and avoid warnings in unit-test entry points.
-    attrs.iter().any(|attr| {
-        attr.has_name(sym::test)
-            || matches!(attr, Attribute::Parsed(AttributeKind::RustcTestMarker(_)))
-    })
+    attrs
+        .iter()
+        .any(|attr| matches!(attr, Attribute::Parsed(AttributeKind::RustcTestMarker(_))))
 }
 
 /// Helper for build script main analysis.

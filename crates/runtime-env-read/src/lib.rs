@@ -12,6 +12,7 @@
 //! context of the item that owns the closure.
 
 extern crate rustc_ast;
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_span;
@@ -19,10 +20,10 @@ extern crate rustc_span;
 use std::{path::Path, str::FromStr};
 
 use rustc_ast::attr::data_structures::CfgEntry;
+use rustc_attr_ir::{Attribute, AttributeKind};
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Attribute, Body, Expr, ExprKind, ItemKind,
-    attrs::AttributeKind,
+    Body, Expr, ExprKind, ItemKind,
     def::{DefKind, Res},
     intravisit::{self, FnKind, Visitor},
 };

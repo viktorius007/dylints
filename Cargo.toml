@@ -354,8 +354,8 @@ criterion = { version = "0.8.2", default-features = false, features = [
   "plotters",
   "html_reports",
 ] }
-dylint_linting = "6.0.3"
-dylint_testing = "6.0.3"
+dylint_linting = { git = "https://github.com/viktorius007/dylint", rev = "370fdd5954518a24fa47af333dd4d318dd9a85b4" }
+dylint_testing = { git = "https://github.com/viktorius007/dylint", rev = "370fdd5954518a24fa47af333dd4d318dd9a85b4" }
 heck = "0.5.0"
 http = "1.4.2"
 insta = "1.48.0"

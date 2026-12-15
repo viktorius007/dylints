@@ -175,6 +175,7 @@ impl<'tcx> Visitor<'tcx> for AssetOrderingVisitor<'_, 'tcx> {
             | ExprKind::Repeat(..)
             | ExprKind::Yield(..)
             | ExprKind::UnsafeBinderCast(..)
+            | ExprKind::RawHandle(_)
             | ExprKind::Err(_) => intravisit::walk_expr(self, expression),
         }
     }
@@ -439,7 +440,7 @@ impl<'tcx> AssetOrderingVisitor<'_, 'tcx> {
         }
         if let ty::Tuple(fields) = ty.kind() {
             // Visit tuple members in their declared order to preserve plugin sequencing.
-            for field in *fields {
+            for field in fields {
                 self.visit_plugin_types(field, app_id, span);
             }
         }
@@ -488,6 +489,7 @@ impl AssetOrderingVisitor<'_, '_> {
             | ExprKind::Repeat(..)
             | ExprKind::Yield(..)
             | ExprKind::UnsafeBinderCast(..)
+            | ExprKind::RawHandle(_)
             | ExprKind::Err(_) => self.temporary_app_identity(expression),
         }
     }
@@ -559,7 +561,7 @@ fn is_mutable_reference_to(
     let ty::Ref(_, inner, Mutability::Mut) = expression_type.kind() else {
         return false;
     };
-    bevy_support::type_is_named(cx, *inner, crate_name, type_name)
+    bevy_support::type_is_named(cx, inner, crate_name, type_name)
 }
 
 /// Return whether an expression has rustc's closure type.
@@ -567,7 +569,7 @@ fn is_closure_typed(cx: &LateContext<'_>, expression: &Expr<'_>) -> bool {
     // References can wrap a closure when it is passed to an opaque API.
     let mut expression_type = cx.typeck_results().expr_ty_adjusted(expression);
     while let ty::Ref(_, referent, _) = expression_type.kind() {
-        expression_type = *referent;
+        expression_type = referent;
     }
     matches!(expression_type.kind(), ty::Closure(..))
 }

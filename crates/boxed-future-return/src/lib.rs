@@ -126,7 +126,7 @@ fn boxed_future_ty(cx: &LateContext<'_>, ty: Ty<'_>) -> bool {
         ty::Adt(_, args) => args.iter().any(
             |arg| matches!(arg.kind(), GenericArgKind::Type(inner) if boxed_future_ty(cx, inner)),
         ),
-        ty::Ref(_, inner, _) => boxed_future_ty(cx, *inner),
+        ty::Ref(_, inner, _) => boxed_future_ty(cx, inner),
         ty::Tuple(types) => types.iter().any(|inner| boxed_future_ty(cx, inner)),
         _ => false,
     }

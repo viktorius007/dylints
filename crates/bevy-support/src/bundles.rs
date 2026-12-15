@@ -268,7 +268,7 @@ fn known_direct_plugin_types<'tcx>(
     if let ty::Tuple(elements) = plugins_ty.kind() {
         let mut plugin_types = Vec::new();
         // Every tuple member must have a local, default-unique `Plugin` implementation.
-        for plugin_ty in *elements {
+        for plugin_ty in elements.iter() {
             if local_plugin_uniqueness(cx, plugin_ty) != Some(LocalPluginUniqueness::DefaultUnique)
             {
                 return None;
@@ -319,7 +319,7 @@ fn tuple_has_duplicate_unique_plugin<'tcx>(
     };
     let mut unique_plugin_types = Vec::new();
     // Compare only local plugins whose default uniqueness is established from their impl.
-    for plugin_ty in *elements {
+    for plugin_ty in elements.iter() {
         if local_plugin_uniqueness(cx, plugin_ty) != Some(LocalPluginUniqueness::DefaultUnique) {
             continue;
         }

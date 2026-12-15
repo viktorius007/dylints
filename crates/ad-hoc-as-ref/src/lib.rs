@@ -100,7 +100,7 @@ fn accessor_candidate<'tcx>(
         return None;
     };
     (cx.tcx.associated_item(def_id).is_method() && receiver.is_ref())
-        .then_some((*target, *mutability))
+        .then_some((target, mutability))
 }
 
 /// Return whether the method name reads as a plain accessor.

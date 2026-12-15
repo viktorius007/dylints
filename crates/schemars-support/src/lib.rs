@@ -391,13 +391,9 @@ fn snippet_has_comment(cx: &EarlyContext<'_>, attr: &Attribute, span: Span) -> O
     let AttrKind::Normal(normal) = &attr.kind else {
         return None;
     };
-    let token_trees = normal
-        .tokens
-        .as_ref()?
-        .to_attr_token_stream()
-        .to_token_trees();
+    let token_trees = normal.tokens.as_ref()?.to_token_stream();
     let mut tokens = Vec::new();
-    for tree in &token_trees {
+    for tree in token_trees.iter() {
         collect_token_spans(tree, &mut tokens);
     }
     tokens.sort_by_key(|(token_span, _)| (token_span.lo(), token_span.hi()));

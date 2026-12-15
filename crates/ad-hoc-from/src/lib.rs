@@ -190,7 +190,7 @@ fn is_conversion_name(name: &str) -> bool {
 fn outer_local_type(mut ty: Ty<'_>) -> bool {
     // Peel references because `&T` is fundamental for the orphan rule.
     while let ty::Ref(_, inner, _) = ty.kind() {
-        ty = *inner;
+        ty = inner;
     }
 
     matches!(ty.kind(), ty::Adt(adt, _) if adt.did().is_local())

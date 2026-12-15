@@ -70,13 +70,13 @@ impl<'tcx> LateLintPass<'tcx> for AdHocBorrow {
         if cx
             .tcx
             .get_diagnostic_item(sym::Borrow)
-            .is_none_or(|borrow| has_trait_implementation(cx, self_ty, borrow, *target))
+            .is_none_or(|borrow| has_trait_implementation(cx, self_ty, borrow, target))
         {
             return;
         }
 
         let name = item.ident.name;
-        let target = *target;
+        let target = target;
         cx.emit_span_lint(
             AD_HOC_BORROW,
             item.span,

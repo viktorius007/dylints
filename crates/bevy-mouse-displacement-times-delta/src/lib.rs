@@ -175,6 +175,7 @@ impl<'tcx> Visitor<'tcx> for ExpressionFactsVisitor<'_, 'tcx> {
             | rustc_hir::ExprKind::Repeat(..)
             | rustc_hir::ExprKind::Yield(..)
             | rustc_hir::ExprKind::UnsafeBinderCast(..)
+            | rustc_hir::ExprKind::RawHandle(_)
             | rustc_hir::ExprKind::Err(_) => {}
         }
     }

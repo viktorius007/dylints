@@ -253,7 +253,7 @@ fn is_builtin_sequence_type(cx: &LateContext<'_>, ty: ty::Ty<'_>) -> bool {
     match ty.kind() {
         ty::Slice(_) | ty::Array(..) => true,
         ty::Adt(adt, _) => cx.tcx.is_diagnostic_item(sym::Vec, adt.did()),
-        ty::Ref(_, inner, Mutability::Not) => is_builtin_sequence_type(cx, *inner),
+        ty::Ref(_, inner, Mutability::Not) => is_builtin_sequence_type(cx, inner),
         _ => false,
     }
 }

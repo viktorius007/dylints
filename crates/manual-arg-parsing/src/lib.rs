@@ -208,6 +208,7 @@ const fn parent_expression<'hir>(parent: &'hir Expr<'hir>) -> ParentExpression<'
         | ExprKind::Repeat(..)
         | ExprKind::Yield(..)
         | ExprKind::UnsafeBinderCast(..)
+        | ExprKind::RawHandle(_)
         | ExprKind::Err(..) => ParentExpression::Other,
     }
 }

@@ -115,10 +115,10 @@ pub fn borrowed_reborrowable_parameters<'tcx>(
             return None;
         };
         // A returned borrow of the proxy needs the outer reference.
-        if output.visit_with(&mut ContainsRegion(*region)).is_break() {
+        if output.visit_with(&mut ContainsRegion(region)).is_break() {
             return None;
         }
-        reborrowable_type(cx, *inner).map(|reborrowable| (index, reborrowable))
+        reborrowable_type(cx, inner).map(|reborrowable| (index, reborrowable))
     }));
     parameters
 }
@@ -211,8 +211,8 @@ pub fn shared_query_data_replacements(
     parameter: &rustc_hir::Ty<'_>,
 ) -> Vec<(Span, String)> {
     // Peel a reference to the query, then require a resolved `Query` path.
-    let query = if let rustc_hir::TyKind::Ref(_, mutable) = parameter.kind {
-        mutable.ty
+    let query = if let rustc_hir::TyKind::Ref(_, referent, _) = parameter.kind {
+        referent
     } else {
         parameter
     };
@@ -446,7 +446,7 @@ pub fn narrow_exclusive_system_parameters<'tcx>(
                 let ty::Ref(_, inner, Mutability::Mut) = input.kind() else {
                     return None;
                 };
-                if !type_is_named(cx, *inner, "bevy_ecs", "World") {
+                if !type_is_named(cx, inner, "bevy_ecs", "World") {
                     return None;
                 }
                 let binding_id = parameter_binding(body, index)?;

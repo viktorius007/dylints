@@ -138,7 +138,7 @@ fn check_struct(cx: &LateContext<'_>, item: &SerdeItem<'_>) {
     let help = format!("add `{container_attr}` to the struct and remove its field-level renames");
     cx.emit_span_lint(
         SERDE_MANUAL_RENAME_ALL,
-        first_attr.span(),
+        first_attr.span,
         DiagDecorator(move |diagnostic| {
             let _configured =
                 diagnostic.primary_message("all fields use one Serde rename convention");

@@ -22,11 +22,10 @@ extern crate rustc_span;
 use ::test_case as _;
 
 use rustc_attr_ir::LangItem;
+use rustc_attr_ir::{Attribute, AttributeKind};
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Attribute, Body, Expr, ExprKind, HirId, ItemKind, LetStmt, MatchSource, Pat, PatKind, Stmt,
-    StmtKind,
-    attrs::AttributeKind,
+    Body, Expr, ExprKind, HirId, ItemKind, LetStmt, MatchSource, Pat, PatKind, Stmt, StmtKind,
     def::{DefKind, Res},
     intravisit::{self, FnKind, Visitor},
 };
@@ -218,12 +217,15 @@ fn has_test_case_attr(attrs: &[Attribute]) -> bool {
 
     // Accept only the real single-segment form and its crate-qualified spelling.
     attrs.iter().any(|attr| {
-        let segments = attr.path();
+        let (Attribute::Tool { item, .. } | Attribute::DeriveHelper(item)) = attr else {
+            return false;
+        };
+        let segments = item.path.segments.as_ref();
         matches!(
-            segments.as_slice(),
+            segments,
             [single] if *single == test_case
         ) || matches!(
-            segments.as_slice(),
+            segments,
             [first, second] if *first == test_case && *second == test_case
         )
     })

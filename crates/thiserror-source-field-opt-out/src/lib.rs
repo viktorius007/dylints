@@ -77,8 +77,8 @@ fn data_source_field<'a>(cx: &EarlyContext<'_>, shape: &EarlyShape<'a>) -> Optio
 /// Check a written type that cannot implement `std::error::Error`.
 fn is_plain_data(ty: &Ty) -> bool {
     // Peel references before checking the written terminal type.
-    let ty = if let TyKind::Ref(_, inner) = &ty.kind {
-        &inner.ty
+    let ty = if let TyKind::Ref(_, inner, _) = &ty.kind {
+        inner
     } else {
         ty
     };

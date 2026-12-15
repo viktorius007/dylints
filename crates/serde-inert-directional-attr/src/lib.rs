@@ -8,6 +8,7 @@
 //! be preserved, it suggests deleting only the inert entries.
 
 extern crate rustc_ast;
+extern crate rustc_attr_ir;
 extern crate rustc_hir;
 extern crate rustc_lexer;
 extern crate rustc_span;
@@ -15,8 +16,10 @@ extern crate rustc_span;
 #[cfg(test)]
 use serde as _;
 
+use rustc_ast::token::Delimiter;
 use rustc_ast::{LitKind, MetaItemInner, MetaItemKind};
-use rustc_hir::{Attribute, HirId, Item};
+use rustc_attr_ir::{AttrArgs, AttrItem};
+use rustc_hir::{HirId, Item};
 use rustc_lexer::{FrontmatterAllowed, TokenKind, tokenize};
 use rustc_lint::{LateContext, LateLintPass, LintContext as _};
 use rustc_span::Span;
@@ -77,7 +80,7 @@ impl<'tcx> LateLintPass<'tcx> for SerdeInertDirectionalAttr {
                 cx,
                 SERDE_INERT_DIRECTIONAL_ATTR,
                 hir_id,
-                attr.span(),
+                attr.span,
                 "`serde` attribute is inert for the only derived direction",
                 help,
             );
@@ -128,7 +131,7 @@ impl SerdeDirection {
 fn directional_attrs<'tcx>(
     cx: &LateContext<'tcx>,
     item: &SerdeItem<'tcx>,
-) -> Vec<(HirId, &'tcx Attribute)> {
+) -> Vec<(HirId, &'tcx AttrItem)> {
     // Container attributes come first, so diagnostics follow source order.
     let item_hir_id = cx.tcx.local_def_id_to_hir_id(item.def_id);
     let mut attrs: Vec<_> = namespace_attrs(item.attrs, "serde")
@@ -146,7 +149,7 @@ fn directional_attrs<'tcx>(
 
 /// Return whether `key` contains a string value for the inactive direction.
 fn has_inert_directional_value(
-    attr: &Attribute,
+    attr: &AttrItem,
     key: &str,
     inactive_direction: SerdeDirection,
 ) -> bool {
@@ -184,7 +187,7 @@ fn entry_key(entry: &MetaItemInner) -> Option<&str> {
 /// inactive-entry help.
 fn directional_attr_help(
     cx: &LateContext<'_>,
-    attr: &Attribute,
+    attr: &AttrItem,
     key: &str,
     inactive_direction: SerdeDirection,
 ) -> Help {
@@ -194,7 +197,13 @@ fn directional_attr_help(
         return Help::text(help);
     }
     // Parse the source attribute before proposing any deletion span.
-    let Some(outer_entries) = attr.meta_item_list() else {
+    let AttrArgs::Delimited(args) = &attr.args else {
+        return Help::text(help);
+    };
+    if args.delim != Delimiter::Parenthesis {
+        return Help::text(help);
+    }
+    let Some(outer_entries) = MetaItemKind::list_from_tokens(args.tokens.clone()) else {
         return Help::text(help);
     };
     rewrite_directional_entry(cx, attr, key, inactive_direction, &outer_entries, help)
@@ -203,7 +212,7 @@ fn directional_attr_help(
 /// If every sibling selects a known direction, rewrite the inactive nested entry.
 fn rewrite_directional_entry(
     cx: &LateContext<'_>,
-    attr: &Attribute,
+    attr: &AttrItem,
     key: &str,
     inactive_direction: SerdeDirection,
     outer_entries: &[MetaItemInner],
@@ -276,7 +285,7 @@ fn has_only_active_directional_siblings(
 /// entry.
 fn rewrite_directional_parent(
     cx: &LateContext<'_>,
-    attr: &Attribute,
+    attr: &AttrItem,
     outer_entries: &[MetaItemInner],
     outer_index: usize,
     key: &str,
@@ -284,7 +293,7 @@ fn rewrite_directional_parent(
 ) -> Help {
     if outer_entries.len() == 1 {
         // If deleting the whole attribute would remove a comment, keep the help non-machine.
-        if span_contains_comment(cx, attr.span()) {
+        if span_contains_comment(cx, attr.span) {
             return Help::text(help);
         }
         return Help::attr_deletion(cx, attr, key, help);

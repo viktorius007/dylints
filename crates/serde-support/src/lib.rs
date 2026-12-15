@@ -8,6 +8,7 @@
 //! and classify field types the same way `serde_derive` does.
 
 extern crate rustc_ast;
+extern crate rustc_attr_ir;
 extern crate rustc_driver as _;
 extern crate rustc_errors;
 extern crate rustc_hir;
@@ -15,11 +16,13 @@ extern crate rustc_lint;
 extern crate rustc_middle;
 extern crate rustc_span;
 
+use rustc_ast::token::Delimiter;
 use rustc_ast::{LitKind, MetaItemInner, MetaItemKind, MetaItemLit};
+use rustc_attr_ir::{AttrArgs, AttrItem, Attribute};
 use rustc_errors::{Applicability, DiagDecorator};
 use rustc_hir::{
-    Attribute, Expr, ExprKind, FieldDef, HirId, Item, ItemKind, Mutability, PrimTy, QPath, Ty,
-    TyKind, VariantData,
+    Expr, ExprKind, FieldDef, HirId, Item, ItemKind, Mutability, PrimTy, QPath, Ty, TyKind,
+    VariantData,
     def::{DefKind, Res},
 };
 use rustc_lint::{LateContext, Lint, LintContext as _};
@@ -379,9 +382,16 @@ fn is_serde_def(cx: &LateContext<'_>, def_id: DefId) -> bool {
 pub fn namespace_attrs<'attr>(
     attrs: &'attr [Attribute],
     namespace: &str,
-) -> impl Iterator<Item = &'attr Attribute> {
+) -> impl Iterator<Item = &'attr AttrItem> {
     let namespace = Symbol::intern(namespace);
-    attrs.iter().filter(move |attr| attr.has_name(namespace))
+    attrs.iter().filter_map(move |attr| match attr {
+        Attribute::Tool { item, .. } | Attribute::DeriveHelper(item)
+            if item.path.segments.as_ref() == [namespace] =>
+        {
+            Some(item.as_ref())
+        }
+        _ => None,
+    })
 }
 
 /// Return the structured entries named `key` inside one attribute.
@@ -395,13 +405,18 @@ pub fn namespace_attrs<'attr>(
 /// };
 /// ```
 pub fn attr_entries<'key>(
-    attr: &Attribute,
+    attr: &AttrItem,
     key: &'key str,
 ) -> impl Iterator<Item = MetaItemInner> + 'key {
-    attr.meta_item_list()
-        .unwrap_or_default()
-        .into_iter()
-        .filter(move |entry| entry_key(entry) == Some(key))
+    match &attr.args {
+        AttrArgs::Delimited(args) if args.delim == Delimiter::Parenthesis => {
+            MetaItemKind::list_from_tokens(args.tokens.clone())
+        }
+        _ => None,
+    }
+    .unwrap_or_default()
+    .into_iter()
+    .filter(move |entry| entry_key(entry) == Some(key))
 }
 
 /// Return true when an attribute holds an entry named `key`.
@@ -415,7 +430,7 @@ pub fn attr_entries<'key>(
 /// };
 /// ```
 #[must_use]
-pub fn attr_has_entry(attr: &Attribute, key: &str) -> bool {
+pub fn attr_has_entry(attr: &AttrItem, key: &str) -> bool {
     attr_entries(attr, key).next().is_some()
 }
 
@@ -432,7 +447,7 @@ pub fn attr_has_entry(attr: &Attribute, key: &str) -> bool {
 /// };
 /// ```
 #[must_use]
-pub fn serde_attr<'attr>(attrs: &'attr [Attribute], key: &str) -> Option<&'attr Attribute> {
+pub fn serde_attr<'attr>(attrs: &'attr [Attribute], key: &str) -> Option<&'attr AttrItem> {
     namespace_attrs(attrs, "serde").find(|attr| attr_has_entry(attr, key))
 }
 
@@ -520,8 +535,13 @@ pub fn namespace_string_values<'attr>(
 /// };
 /// ```
 #[must_use]
-pub fn attr_is_single_entry(attr: &Attribute, key: &str) -> bool {
-    matches!(attr.meta_item_list().as_deref(), Some([entry]) if entry_key(entry) == Some(key))
+pub fn attr_is_single_entry(attr: &AttrItem, key: &str) -> bool {
+    matches!(match &attr.args {
+        AttrArgs::Delimited(args) if args.delim == Delimiter::Parenthesis => {
+            MetaItemKind::list_from_tokens(args.tokens.clone())
+        }
+        _ => None,
+    }.as_deref(), Some([entry]) if entry_key(entry) == Some(key))
 }
 
 /// Serialization and deserialization values of one directional Serde entry.
@@ -621,8 +641,8 @@ fn entry_key(entry: &MetaItemInner) -> Option<&str> {
 /// };
 /// ```
 #[must_use]
-pub fn is_plain_source_attr(cx: &LateContext<'_>, attr: &Attribute, namespace: &str) -> bool {
-    let span = attr.span();
+pub fn is_plain_source_attr(cx: &LateContext<'_>, attr: &AttrItem, namespace: &str) -> bool {
+    let span = attr.span;
     !span.from_expansion()
         && cx
             .sess()
@@ -656,13 +676,13 @@ pub fn ty_is_implicitly_borrowed(ty: &Ty<'_>) -> bool {
 
 /// Return true for a written `&str` or `&[u8]`.
 fn is_borrowed_str_or_bytes(ty: &Ty<'_>) -> bool {
-    let TyKind::Ref(_, referent) = ty.kind else {
+    let TyKind::Ref(_, referent, mutability) = ty.kind else {
         return false;
     };
-    if referent.mutbl != Mutability::Not {
+    if mutability != Mutability::Not {
         return false;
     }
-    is_primitive(referent.ty, PrimTy::Str) || is_u8_slice(referent.ty)
+    is_primitive(referent, PrimTy::Str) || is_u8_slice(referent)
 }
 
 /// Return true for a written `[u8]`.
@@ -934,7 +954,7 @@ impl Help {
     #[must_use]
     pub fn attr_deletion(
         cx: &LateContext<'_>,
-        attr: &Attribute,
+        attr: &AttrItem,
         key: &str,
         text: impl Into<String>,
     ) -> Self {
@@ -964,7 +984,7 @@ impl Help {
 /// };
 /// ```
 #[must_use]
-pub fn is_deletable_attr(cx: &LateContext<'_>, attr: &Attribute, key: &str) -> bool {
+pub fn is_deletable_attr(cx: &LateContext<'_>, attr: &AttrItem, key: &str) -> bool {
     attr_is_single_entry(attr, key) && is_plain_source_attr(cx, attr, "serde")
 }
 
@@ -982,8 +1002,8 @@ pub fn is_deletable_attr(cx: &LateContext<'_>, attr: &Attribute, key: &str) -> b
 /// };
 /// ```
 #[must_use]
-pub fn attr_deletion_span(cx: &LateContext<'_>, attr: &Attribute) -> Span {
+pub fn attr_deletion_span(cx: &LateContext<'_>, attr: &AttrItem) -> Span {
     cx.sess()
         .source_map()
-        .span_extend_while_whitespace(attr.span())
+        .span_extend_while_whitespace(attr.span)
 }

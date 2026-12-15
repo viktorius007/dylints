@@ -330,8 +330,8 @@ fn removal_span(cx: &LateContext<'_>, stmt_span: Span, next_span: Span) -> Span 
 /// Returns the replacement for the binding path, or `None` when no exact rewrite exists.
 fn replacement(cx: &LateContext<'_>, offense: &Offense<'_>) -> Option<String> {
     // Macro-produced code has no user-written text to move.
-    let same_context = offense.init.span.eq_ctxt(offense.stmt_span)
-        && offense.use_expr.span.eq_ctxt(offense.stmt_span)
+    let same_context = (offense.init.span.ctxt() == offense.stmt_span.ctxt())
+        && (offense.use_expr.span.ctxt() == offense.stmt_span.ctxt())
         && !offense.stmt_span.from_expansion()
         && !offense.use_expr.span.from_expansion();
     if !same_context {

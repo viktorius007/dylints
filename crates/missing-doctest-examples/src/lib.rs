@@ -7,18 +7,21 @@
 //! section. The diagnostic identifies the definition whose documentation needs
 //! an executable example.
 
+extern crate rustc_ast;
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_span;
 
 use pulldown_cmark::{CodeBlockKind, Event, HeadingLevel, Parser, Tag, TagEnd};
+use rustc_ast::attr::AttributeExt;
+use rustc_attr_ir::{Attribute, AttributeKind};
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Attribute, ImplItem, ImplItemImplKind, ImplItemKind, Item, ItemKind, TraitItem, TraitItemKind,
-    attrs::AttributeKind,
+    ImplItem, ImplItemImplKind, ImplItemKind, Item, ItemKind, TraitItem, TraitItemKind,
 };
 use rustc_lint::{LateContext, LateLintPass, LintContext};
-use rustc_span::{Span, def_id::LocalDefId, sym};
+use rustc_span::{Span, def_id::LocalDefId};
 use serde::Deserialize;
 
 dylint_support::documented_late_lint_with_pass! {
@@ -124,10 +127,7 @@ fn check_definition(cx: &LateContext<'_>, scope: Scope, local_def_id: LocalDefId
         .tcx
         .hir_attrs(hir_id)
         .iter()
-        .filter_map(|attr| {
-            attr.doc_str()
-                .or_else(|| attr.has_name(sym::doc).then(|| attr.value_str()).flatten())
-        })
+        .filter_map(|attr| attr.doc_str_and_fragment_kind().map(|(text, _, _)| text))
         .map(|text| text.as_str().to_owned())
         .collect::<Vec<_>>()
         .join("\n");

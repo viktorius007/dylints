@@ -195,7 +195,7 @@ fn is_known_standard_source(cx: &LateContext<'_>, source: &Expr<'_>) -> bool {
                         .is_diagnostic_item(Symbol::intern("VecDeque"), adt.did())
             }
             ty::Array(..) | ty::Slice(..) => true,
-            ty::Ref(_, inner, _) => is_standard_source_type(cx, *inner),
+            ty::Ref(_, inner, _) => is_standard_source_type(cx, inner),
             _ => false,
         }
     }
@@ -254,7 +254,7 @@ fn is_builtin_collection_type(cx: &LateContext<'_>, expr: &Expr<'_>) -> bool {
                         .tcx
                         .is_diagnostic_item(Symbol::intern("VecDeque"), adt.did())
             }
-            ty::Ref(_, inner, _) => is_collection(cx, *inner),
+            ty::Ref(_, inner, _) => is_collection(cx, inner),
             _ => false,
         }
     }

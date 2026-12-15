@@ -137,7 +137,7 @@ fn check_body_params<'tcx>(cx: &LateContext<'tcx>, params: &[Param<'tcx>]) {
 /// Check the named parameters of a required trait method against its resolved signature.
 fn check_trait_required_params(
     cx: &LateContext<'_>,
-    arg_names: &[Option<Ident>],
+    arg_names: &[Param<'_>],
     local_def_id: LocalDefId,
 ) {
     // Required methods have no body type table, so read the resolved signature instead.
@@ -148,8 +148,8 @@ fn check_trait_required_params(
         .skip_binder()
         .inputs();
     // Pair source names with resolved types before checking secret vocabulary.
-    for (maybe_ident, param_ty) in arg_names.iter().zip(sig_inputs) {
-        let Some(ident) = maybe_ident else {
+    for (param, param_ty) in arg_names.iter().zip(sig_inputs) {
+        let Some(ident) = binding_ident(param.pat) else {
             continue;
         };
         let name = ident.name.to_ident_string();
@@ -250,10 +250,10 @@ fn raw_secret_ty<'tcx>(cx: &LateContext<'tcx>, ty: Ty<'tcx>) -> Option<&'static 
     let ty = dylint_support::peel_standard_options(cx.tcx, ty)?;
 
     match ty.kind() {
-        ty::Adt(adt, args) => raw_adt_secret_ty(cx, *adt, args),
-        ty::Ref(_, inner, _) => raw_ref_secret_ty(*inner),
-        ty::Array(element, _) if u8_ty(*element) => Some("[u8; N]"),
-        ty::Slice(element) if u8_ty(*element) => Some("[u8]"),
+        ty::Adt(adt, args) => raw_adt_secret_ty(cx, adt, args),
+        ty::Ref(_, inner, _) => raw_ref_secret_ty(inner),
+        ty::Array(element, _) if u8_ty(element) => Some("[u8; N]"),
+        ty::Slice(element) if u8_ty(element) => Some("[u8]"),
         _ => None,
     }
 }
@@ -262,7 +262,7 @@ fn raw_secret_ty<'tcx>(cx: &LateContext<'tcx>, ty: Ty<'tcx>) -> Option<&'static 
 fn raw_adt_secret_ty(
     cx: &LateContext<'_>,
     adt: ty::AdtDef<'_>,
-    args: &ty::List<ty::GenericArg<'_>>,
+    args: ty::GenericArgs<'_>,
 ) -> Option<&'static str> {
     // Match the resolved ADT and its first type argument before naming a raw secret shape.
     // Missing generic arguments stay outside the supported raw representations.
@@ -282,14 +282,14 @@ fn raw_adt_secret_ty(
 fn raw_ref_secret_ty(ty: Ty<'_>) -> Option<&'static str> {
     match ty.kind() {
         ty::Str => Some("&str"),
-        ty::Slice(element) if u8_ty(*element) => Some("&[u8]"),
+        ty::Slice(element) if u8_ty(element) => Some("&[u8]"),
         _ => None,
     }
 }
 
 /// Return type information for slice u8.
 fn slice_u8_ty(ty: Ty<'_>) -> bool {
-    matches!(ty.kind(), ty::Slice(element) if u8_ty(*element))
+    matches!(ty.kind(), ty::Slice(element) if u8_ty(element))
 }
 
 /// Return type information for u8.

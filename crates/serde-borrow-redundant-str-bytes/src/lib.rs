@@ -58,7 +58,7 @@ impl<'tcx> LateLintPass<'tcx> for SerdeBorrowRedundantStrBytes {
                 cx,
                 SERDE_BORROW_REDUNDANT_STR_BYTES,
                 field.hir_id,
-                borrow_attr.span(),
+                borrow_attr.span,
                 "`serde(borrow)` is redundant on this field type",
                 Help::attr_deletion(cx, borrow_attr, "borrow", help),
             );

@@ -13,16 +13,20 @@
 //! generated code and unsupported syntax conservative, then reports a focused
 //! diagnostic so callers can choose the documented replacement with confidence.
 
+extern crate rustc_ast;
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_middle;
 extern crate rustc_span;
 
+use rustc_ast::attr::AttributeExt;
+use rustc_attr_ir::Attribute;
 use rustc_errors::DiagDecorator;
-use rustc_hir::{Attribute, FieldDef};
+use rustc_hir::FieldDef;
 use rustc_lint::{LateContext, LateLintPass, LintContext};
 use rustc_middle::ty;
-use rustc_span::symbol::{Symbol, sym};
+use rustc_span::symbol::Symbol;
 
 dylint_support::documented_late_lint! {
     #[doc = include_str!("../README.md")]
@@ -140,8 +144,7 @@ fn has_documented_unit(attrs: &[Attribute]) -> bool {
 
 /// Return the text carried by a normalized documentation attribute.
 fn doc_attr_text(attr: &Attribute) -> Option<Symbol> {
-    attr.doc_str()
-        .or_else(|| attr.has_name(sym::doc).then(|| attr.value_str()).flatten())
+    attr.doc_str_and_fragment_kind().map(|(text, _, _)| text)
 }
 
 /// Return the written name of a primitive integer type after alias resolution.

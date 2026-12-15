@@ -37,7 +37,7 @@ pub(super) fn check_wrapped_guards<'tcx>(
     // Analyze each resolved tracing guard constructor in the async MIR body.
     let body = cx.tcx.optimized_mir(async_body);
     for (_, data) in body.basic_blocks.iter_enumerated() {
-        check_guard_constructor(cx, coroutine, async_body, body, data.terminator());
+        check_guard_constructor(cx, coroutine, async_body, body, &data.terminator);
     }
 }
 
@@ -225,11 +225,11 @@ fn process_guard_block<'tcx>(
         body,
         async_body,
         guard_ty,
-        &data.terminator().kind,
+        &data.terminator.kind,
         &mut state,
     );
     // Revisit successors only when their joined may-live state gains a fact.
-    for successor in data.terminator().successors() {
+    for successor in data.terminator.successors() {
         let Some(successor_state) = worklist.incoming_states.get_mut(successor.index()) else {
             continue;
         };
@@ -280,8 +280,7 @@ fn pending_guard_variant<'tcx>(
 ) -> Option<VariantIdx> {
     let data = body.basic_blocks.get(block)?;
     // Require a pending return before reading the saved-state discriminant.
-    if !matches!(&data.terminator().kind, TerminatorKind::Return) || !returns_poll_pending(cx, data)
-    {
+    if !matches!(&data.terminator.kind, TerminatorKind::Return) || !returns_poll_pending(cx, data) {
         return None;
     }
 
@@ -296,7 +295,7 @@ fn pending_guard_variant<'tcx>(
         };
         matches!(
             place.ty(body, cx.tcx).ty.kind(),
-            TyKind::Coroutine(def_id, _) if *def_id == async_body.to_def_id()
+            TyKind::Coroutine(def_id, _) if def_id == async_body.to_def_id()
         )
         .then_some(*variant_index)
     })?;
@@ -314,7 +313,7 @@ fn returns_poll_pending<'tcx>(
     cx: &LateContext<'tcx>,
     data: &rustc_middle::mir::BasicBlockData<'tcx>,
 ) -> bool {
-    let span = data.terminator().source_info.span;
+    let span = data.terminator.source_info.span;
     // Resolve Poll and Pending through rustc's language-item table.
     let poll_def_id = cx.tcx.require_lang_item(LangItem::Poll, span);
     let pending_def_id = cx.tcx.require_lang_item(LangItem::PollPending, span);
@@ -419,7 +418,7 @@ fn guard_place<'tcx>(
         Some(ProjectionElem::Field(field, _)),
         TyKind::Ref(_, pointee, _),
     ) = (first, second, third, local_decl.ty.kind())
-        && matches!(pointee.kind(), TyKind::Coroutine(def_id, _) if *def_id == async_body.to_def_id())
+        && matches!(pointee.kind(), TyKind::Coroutine(def_id, _) if def_id == async_body.to_def_id())
     {
         return GuardPlace {
             base: GuardBase::CoroutineField { variant, field },
@@ -522,7 +521,8 @@ fn update_guard_state<'tcx>(
             clear_guard_place(&mut state.places, &local_guard_place(*local));
             let _discarded_reference_targets = state.references.remove(local);
         }
-        StatementKind::FakeRead(_)
+        StatementKind::StorageAlloc(_)
+        | StatementKind::FakeRead(_)
         | StatementKind::SetDiscriminant { .. }
         | StatementKind::PlaceMention(_)
         | StatementKind::AscribeUserType(..)
@@ -925,6 +925,7 @@ fn type_contains_guard_with_seen<'tcx>(
         | TyKind::Slice(..)
         | TyKind::Ref(..)
         | TyKind::RawPtr(..)
+        | TyKind::View(..)
         | TyKind::Bool
         | TyKind::Char
         | TyKind::Int(_)

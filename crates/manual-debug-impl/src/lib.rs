@@ -97,7 +97,7 @@ fn supported_debug_struct<'tcx>(cx: &LateContext<'tcx>, item: &Item<'tcx>) -> Op
     // Keep the source, type, representation, and generic checks independent.
     // The derive replacement is valid only after all these restrictions hold.
     (is_source_authored && debug_trait && is_local_struct && is_unpacked && is_concrete)
-        .then_some(*adt)
+        .then_some(adt)
 }
 
 /// Return whether the body has no statements and matches derived formatting.

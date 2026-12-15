@@ -59,7 +59,7 @@ impl<'tcx> LateLintPass<'tcx> for SerdeSkipSerializingVariantError {
                     cx,
                     SERDE_SKIP_SERIALIZING_VARIANT_ERROR,
                     variant.hir_id,
-                    skip_attr.span(),
+                    skip_attr.span,
                     message,
                     Help::text(
                         "remove the attribute so the variant serializes, or keep this variant away from serialization",

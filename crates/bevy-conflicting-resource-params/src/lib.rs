@@ -187,7 +187,7 @@ fn collect_resource_accesses<'tcx>(
 
     // Ordinary tuples request every contained system parameter together.
     if let ty::TyKind::Tuple(elements) = parameter.kind() {
-        for element in *elements {
+        for element in elements {
             collect_resource_accesses(cx, element, span, param_sets, next_param_set, accesses);
         }
         return;

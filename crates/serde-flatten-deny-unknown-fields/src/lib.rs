@@ -58,7 +58,7 @@ impl<'tcx> LateLintPass<'tcx> for SerdeFlattenDenyUnknownFields {
                     cx,
                     SERDE_FLATTEN_DENY_UNKNOWN_FIELDS,
                     field.hir_id,
-                    flatten_attr.span(),
+                    flatten_attr.span,
                     "`serde(flatten)` is not supported with `deny_unknown_fields`",
                     Help::text(
                         "remove `deny_unknown_fields` from the outer or flattened struct, or avoid `flatten`",

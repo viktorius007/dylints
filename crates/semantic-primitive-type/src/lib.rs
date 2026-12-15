@@ -114,8 +114,11 @@ impl<'tcx> LateLintPass<'tcx> for SemanticPrimitiveType {
             .iter()
             .zip(arg_names)
             .zip(sig_inputs)
-            .filter_map(|((source_ty, maybe_ident), param_ty)| {
-                maybe_ident.map(|ident| (ident, source_ty.span, *param_ty))
+            .filter_map(|((source_ty, param), param_ty)| {
+                let PatKind::Binding(_, _, ident, None) = param.pat.kind else {
+                    return None;
+                };
+                Some((ident, source_ty.span, *param_ty))
             })
             .for_each(|(ident, span, param_ty)| {
                 check_named_type(cx, "parameter", ident.name.as_str(), span, param_ty);
@@ -277,7 +280,7 @@ fn peel_wrappers<'tcx>(cx: &LateContext<'tcx>, mut ty: Ty<'tcx>) -> Ty<'tcx> {
     loop {
         // Remove transparent wrappers until the stored semantic primitive is visible.
         ty = match ty.kind() {
-            ty::Ref(_, inner, _) | ty::Slice(inner) | ty::Array(inner, _) => *inner,
+            ty::Ref(_, inner, _) | ty::Slice(inner) | ty::Array(inner, _) => inner,
             ty::Adt(adt, _) if cx.tcx.is_diagnostic_item(sym::Option, adt.did()) => {
                 // Preserve an over-depth standard Option chain as an opaque type.
                 let Some(inner) = dylint_support::peel_standard_options(cx.tcx, ty) else {

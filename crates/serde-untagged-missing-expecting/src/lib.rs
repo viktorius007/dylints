@@ -48,7 +48,7 @@ impl<'tcx> LateLintPass<'tcx> for SerdeUntaggedMissingExpecting {
             cx,
             SERDE_UNTAGGED_MISSING_EXPECTING,
             cx.tcx.local_def_id_to_hir_id(item.def_id),
-            untagged_attr.span(),
+            untagged_attr.span,
             "`serde(untagged)` does not produce informative fallback errors by default",
             Help::text(
                 "add `expecting = \"...\"` with a domain-specific description of accepted input",

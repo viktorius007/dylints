@@ -137,6 +137,7 @@ impl<'tcx> Visitor<'tcx> for LoadBuilderVisitor<'_, 'tcx> {
             | ExprKind::Repeat(..)
             | ExprKind::Yield(..)
             | ExprKind::UnsafeBinderCast(..)
+            | ExprKind::RawHandle(_)
             | ExprKind::Err(_) => intravisit::walk_expr(self, expression),
         }
     }
@@ -263,7 +264,7 @@ fn is_mutable_reference_to(
     let ty::Ref(_, inner, Mutability::Mut) = expression_type.kind() else {
         return false;
     };
-    bevy_support::type_is_named(cx, *inner, crate_name, type_name)
+    bevy_support::type_is_named(cx, inner, crate_name, type_name)
 }
 
 /// Return whether an expression has rustc's closure type.
@@ -271,7 +272,7 @@ fn is_closure_typed(cx: &LateContext<'_>, expression: &Expr<'_>) -> bool {
     // References can wrap a closure when an opaque API receives it.
     let mut expression_type = cx.typeck_results().expr_ty_adjusted(expression);
     while let ty::Ref(_, referent, _) = expression_type.kind() {
-        expression_type = *referent;
+        expression_type = referent;
     }
     matches!(expression_type.kind(), ty::Closure(..))
 }
@@ -347,6 +348,7 @@ fn known_guard_count(
         | ExprKind::Repeat(..)
         | ExprKind::Yield(..)
         | ExprKind::UnsafeBinderCast(..)
+        | ExprKind::RawHandle(_)
         | ExprKind::Err(_) => None,
     }
 }

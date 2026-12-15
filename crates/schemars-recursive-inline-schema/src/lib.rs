@@ -129,7 +129,7 @@ fn contains_adt(ty: Ty<'_>, target: DefId) -> bool {
     if let ty::Array(inner, _) | ty::Slice(inner) | ty::RawPtr(inner, _) | ty::Ref(_, inner, _) =
         ty.kind()
     {
-        return contains_adt(*inner, target);
+        return contains_adt(inner, target);
     }
     if let ty::Tuple(types) = ty.kind() {
         return types.iter().any(|inner| contains_adt(inner, target));

@@ -11,6 +11,7 @@
 //! reference is one direct call from another function. A source check keeps
 //! helpers that `cfg`-disabled code also calls.
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_lexer;
@@ -20,10 +21,10 @@ extern crate rustc_span;
 
 use std::collections::HashMap;
 
+use rustc_attr_ir::{Attribute, AttributeKind};
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Attribute, Body, Expr, ExprKind, GenericParamKind, QPath,
-    attrs::AttributeKind,
+    Body, Expr, ExprKind, GenericParamKind, QPath,
     def::{DefKind, Res},
     intravisit::{FnKind, Visitor, walk_expr},
 };
@@ -34,7 +35,6 @@ use rustc_parse::lexer::nfc_normalize;
 use rustc_span::{
     BytePos, Span, Symbol,
     def_id::{CRATE_DEF_ID, LocalDefId},
-    sym,
 };
 
 dylint_support::documented_late_lint_with_pass! {
@@ -148,23 +148,15 @@ fn candidate_name(
 
 /// Returns whether an attribute leaves the function's role unchanged.
 fn is_neutral_attr(attr: &Attribute) -> bool {
-    // Rustc parses some built-in attributes, so match those by kind and the rest by name.
-    attr.doc_str().is_some()
-        || matches!(
-            attr,
-            Attribute::Parsed(AttributeKind::Inline(..) | AttributeKind::MustUse { .. })
+    matches!(
+        attr,
+        Attribute::Parsed(
+            AttributeKind::DocComment { .. }
+                | AttributeKind::Inline(..)
+                | AttributeKind::MustUse { .. }
+                | AttributeKind::LintCheck(_)
         )
-        || [
-            sym::allow,
-            sym::warn,
-            sym::deny,
-            sym::forbid,
-            sym::expect,
-            sym::inline,
-            sym::must_use,
-        ]
-        .iter()
-        .any(|name| attr.has_name(*name))
+    )
 }
 
 /// Returns whether the body is one tail expression without control flow.

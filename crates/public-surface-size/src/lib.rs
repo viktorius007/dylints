@@ -8,20 +8,21 @@
 //! documentation roots and internal support or fixture crates are excluded so
 //! implementation scaffolding does not distort the public API measurement.
 
+extern crate rustc_attr_ir;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_span;
 
 use std::collections::HashSet;
 
+use rustc_attr_ir::{Attribute, AttributeKind};
 use rustc_errors::DiagDecorator;
 use rustc_hir::{
-    Attribute, HirId, ItemKind, Mod, Node, PrimTy,
-    attrs::AttributeKind,
+    ItemKind, Mod, Node, PrimTy,
     def::{DefKind, Res},
 };
 use rustc_lint::{LateContext, LateLintPass, LintContext};
-use rustc_span::def_id::{CRATE_DEF_ID, DefId};
+use rustc_span::def_id::{CRATE_DEF_ID, DefId, LocalModId};
 
 /// Largest accepted number of reachable public names exported by one module.
 const PUBLIC_NAME_LIMIT: usize = 25;
@@ -36,8 +37,8 @@ dylint_support::documented_late_lint! {
 
 impl<'tcx> LateLintPass<'tcx> for PublicSurfaceSize {
     /// Check one reachable module's direct namespace surface.
-    fn check_mod(&mut self, cx: &LateContext<'tcx>, module: &'tcx Mod<'tcx>, hir_id: HirId) {
-        let module_id = hir_id.owner.def_id;
+    fn check_mod(&mut self, cx: &LateContext<'tcx>, module: &'tcx Mod<'tcx>, mod_id: LocalModId) {
+        let module_id = mod_id.to_local_def_id();
         if dylint_support::is_internal_support_crate(
             cx.tcx.crate_name(rustc_hir::def_id::LOCAL_CRATE),
         ) || cx.tcx.is_doc_hidden(CRATE_DEF_ID)
