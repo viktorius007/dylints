@@ -4,9 +4,8 @@ Run Cargo commands inside `nix --accept-flake-config develop`. Keep dependency s
 
 The locked Nix development shell and CI use [cargo-nextest](https://nexte.st/docs/) 0.9.143 for compatible test binaries. Nextest does not execute rustdoc tests, so the exact Cargo doctest command below remains separate. The repository also keeps its exact Cargo unit, binary and integration-test gate.
 
-Build and test concurrency is capped for workstation-sized machines. Cargo
-uses one compiler process, and Cargo's test harness and nextest use one test
-thread. The flake requests one Nix derivation and one build core where the Nix
+Test concurrency is capped for workstation-sized machines: Cargo's test
+harness and nextest use one test thread. Cargo builds use every core. The flake requests one Nix derivation and one build core where the Nix
 client controls scheduling. Separate clients can still submit work
 concurrently.
 
@@ -38,15 +37,11 @@ sudo systemctl restart nix-daemon.service
 
 The repository does not change system configuration. Per-user and per-flake
 settings cap the invocations that use them, but do not replace the daemon-wide
-cap across independent Nix clients. Standalone Cargo commands use this
-workspace's one-job configuration; other projects need their own job cap
-before compiling in parallel with Dylints.
+cap across independent Nix clients.
 
 Nix asks before applying this flake's settings; pass `--accept-flake-config` to
 each Nix command that evaluates this flake. Raise limits only when memory is
-available. These settings were verified with Nix 2.35.2 on 2026-10-06. Cargo's
-[`build.jobs`](https://doc.rust-lang.org/cargo/reference/config.html#build) can
-be overridden with `CARGO_BUILD_JOBS`; Nix's
+available. These settings were verified with Nix 2.35.2 on 2026-10-06. Nix's
 [build limits](https://nix.dev/manual/nix/2.35/advanced-topics/cores-vs-jobs)
 are controlled by the daemon on a multi-user installation; nextest's
 [`test-threads`](https://nexte.st/docs/configuration/reference/) can be

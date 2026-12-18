@@ -40,16 +40,14 @@ the active compiler without trying to mutate or download components into the sto
 Nix command wrappers also include `cc` for `dylint-link` and GNU Make for the
 Rumdl lint's native jemalloc dependency.
 
-The workspace caps Cargo builds at one compiler job and test execution at one
-thread. This flake requests one Nix derivation and one build core where the Nix
+The workspace caps test execution at one thread; Cargo builds use every core. This flake requests one Nix derivation and one build core where the Nix
 client controls scheduling. Those limits cap one invocation; a multi-user Nix
 daemon can still receive work from other clients. Only the daemon's
 system-wide configuration caps aggregate Nix build load. Avoid overlapping
 heavyweight builds until an administrator sets `max-jobs` and `cores` in the
 daemon configuration. Nix prompts before applying this flake's settings; pass
 `--accept-flake-config` to each command that evaluates it.
-Larger machines can raise Cargo's cap with `CARGO_BUILD_JOBS` and override Nix's
-limits with `--max-jobs` and `--cores`.
+Larger machines can override Nix's limits with `--max-jobs` and `--cores`.
 
 Use these commands:
 
